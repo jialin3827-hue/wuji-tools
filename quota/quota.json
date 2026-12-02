@@ -1,8 +1,8 @@
 {
-  "percent": 94.4,
+  "percent": 96.9,
   "level": "red",
   "levelLabel": "紅燈",
-  "updated": "2026-12-01 中午",
+  "updated": "2026-12-02",
   "resetAt": "2026-12-03T09:10:00+08:00",
   "note": "停掉非必要排程；只保留賺錢線與必要通知",
   "history": [
@@ -237,6 +237,12 @@
     {
       "updated": "2026-12-01 中午",
       "percent": 94.4,
+      "level": "red",
+      "levelLabel": "紅燈"
+    },
+    {
+      "updated": "2026-12-02",
+      "percent": 96.9,
       "level": "red",
       "levelLabel": "紅燈"
     }
