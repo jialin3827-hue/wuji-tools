@@ -1,0 +1,36 @@
+name: AI arena US/crypto (10 independent traders, virtual)
+# 2026-12-04 宥立要求：機器人持續實際交易、不被大盤濾網綁住。美股／虛擬幣各 10 位交易員獨立帳戶（scripts/ai_arena_ext.mjs）。
+# 美股資料由 market-data.yml 06:30 寫入；本流程 06:50 跑，07:50 補跑（已處理就略過）。
+on:
+  schedule:
+    - cron: '50 22 * * 1-5'   # 06:50 Asia/Taipei Tue-Sat 美股
+    - cron: '50 23 * * 1-5'   # 07:50 補跑
+    - cron: '20 0 * * *'      # 08:20 Asia/Taipei 虛擬幣（UTC 日 K 收盤後）
+  workflow_dispatch:
+    inputs:
+      which: { description: 'us | crypto | all', default: 'all' }
+permissions:
+  contents: write
+concurrency: { group: ai-arena-ext, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Simulate
+        run: |
+          W="${{ github.event.inputs.which }}"
+          if [ -z "$W" ]; then case "${{ github.event.schedule }}" in "20 0 * * *") W=crypto;; *) W=us;; esac; fi
+          if [ "$W" = us ] || [ "$W" = all ]; then node scripts/ai_arena_ext.mjs us || echo "us failed, keeping previous state"; fi
+          if [ "$W" = crypto ] || [ "$W" = all ]; then node scripts/ai_arena_ext.mjs crypto || echo "crypto failed, keeping previous state"; fi
+      - name: Commit if changed
+        run: |
+          git config user.name "wuji-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add market/data/ai_arena_us.json market/data/ai_arena_crypto.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "ai arena ext: $(TZ=Asia/Taipei date +%F_%H%M)"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

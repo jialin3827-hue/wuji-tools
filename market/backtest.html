@@ -18,6 +18,7 @@ main{max-width:980px;margin:0 auto;padding:12px;display:grid;gap:12px}
 .pn h3 em{color:var(--mu);font-style:normal;font-weight:500}
 #cons details{border-top:1px solid var(--ln);padding:6px 0}#cons summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}#cons summary b{font-family:var(--mono);font-size:13px}#cons .tg{font-size:11px;padding:1px 6px;border-radius:8px;background:#E0F2FE;color:#0E7490}#cons .tg.sub{background:#FEF3C7;color:#92400E}#cons .ch{font-size:12px;color:var(--mu)}#cons .up{color:var(--g)}#cons .dn2{color:var(--r)}#cons .nm{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#cons .nm span{font-size:12px;background:#F1F5F9;border-radius:6px;padding:1px 6px;white-space:nowrap}#cons .nm span.in{background:#DCFCE7}#cons details.use summary b{color:var(--ac)}#cons a{color:var(--ac)}
 #cmp table{width:100%;border-collapse:collapse;font-size:13px}#cmp th,#cmp td{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}#cmp th:first-child,#cmp td:first-child{text-align:left;white-space:normal}#cmp td small{display:block;color:var(--mu);font-size:11px}#cmp details{margin-top:8px}#cmp summary{cursor:pointer;font-weight:700;color:var(--ac);padding:6px 0}#cmp .me td{background:#F0F9FF}#cmp .tw{max-height:none}@media(max-width:480px){#cmp details table:not(.hs) th:last-child,#cmp details table:not(.hs) td:last-child{display:none}#cmp th,#cmp td{padding:6px 3px}}
+#xap table{width:100%;border-collapse:collapse;font-size:13px}#xap th,#xap td{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}#xap th:first-child,#xap td:first-child{text-align:left;white-space:normal}#xap td small{display:block;color:var(--mu);font-size:11px}#xap details{margin-top:8px}#xap summary{cursor:pointer;font-weight:700;color:var(--ac);padding:6px 0}#xap .me td{background:#F0F9FF}#xap .tw{max-height:none}@media(max-width:480px){#xap details table:not(.hs) th:last-child,#xap details table:not(.hs) td:last-child{display:none}#xap th,#xap td{padding:6px 3px}}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .chip{display:flex;flex-direction:column;align-items:center;line-height:1.2}.chip small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:var(--mu)}.chip.on small{color:#fff}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#12203A;border:0;color:#fff;font-weight:700;padding:10px 16px;opacity:0;transition:opacity .3s;z-index:60;pointer-events:none;white-space:nowrap;border-radius:16px;box-shadow:0 8px 28px rgba(30,40,90,.18),0 0 16px rgba(34,211,238,.2)}#toast.on{opacity:1}
@@ -77,6 +78,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:6px 4px;b
 <div id="toast"></div><div id="busy" class="hide"><div class="spin"></div><span id="busyt">載入中…</span></div><div id="err" class="hide"></div>
 <div class="pn" id="respn"><h3>回測結果<em id="rng"></em></h3><div class="kp" id="kp"></div><div class="note hide" id="kpn">年化報酬＝(期末資產÷起始資金)^(1÷年數)−1；夏普比率＝日報酬平均÷日報酬標準差×√252（虛擬幣 ×√365），無風險利率設為 0。定期定額未投入的現金也計入資產。</div><div class="note hide" id="kpn2">台股股價已依 FinMind 除權息、減資、分割資料還原。</div></div>
 <div class="pn"><h3>資產曲線<em>▲買 ▼賣</em></h3><div class="cv"><canvas id="eqc"></canvas></div><div class="lg" id="lg"></div></div>
+<div class="pn hide" id="xapn"><h3>10 位機器人各自交易<em id="xapd"></em></h3><div class="note" id="xapnote"></div><div id="xap"></div></div>
 <div class="pn hide" id="cmpn"><h3>真實行情比較<em id="cmpd"></em></h3><div class="note" id="cmpnote"></div><div id="cmp"></div></div>
 <div class="pn" id="livex"><h3>目前持股<em>★ 核心</em></h3><div class="tw"><table id="lhold"></table></div><h3 style="margin-top:10px">今日交易</h3><div class="tw"><table id="ltoday"></table></div><h3 style="margin-top:10px">交易紀錄</h3><div class="tw"><table id="ltr"></table></div><h3 style="margin-top:10px">切換紀錄</h3><div class="tw"><table id="lsw"></table></div></div>
 <div class="pn" id="aipn"><h3>交易員排行<em>上週報酬</em></h3><div class="tw"><table id="rk"></table></div>
@@ -210,7 +212,7 @@ function ui(){document.querySelectorAll('#mode button').forEach(b=>b.classList.t
  document.querySelectorAll('#stg button').forEach(b=>b.classList.toggle('on',b.dataset.s===C.s));
  $('chips').innerHTML=chipsOf(C.mk).map(s=>{const n=(NM[C.mk]||{})[s];return`<button class="chip ${s===C.sym?'on':''}" data-s="${s}"><span>${s}</span>${n?`<small>${n.replace(/[<>&"]/g,'')}</small>`:''}</button>`}).join('');
  $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('sym').value=b.dataset.s;load()});
- $('sym').value=C.sym;$('cfg').classList.toggle('hide',C.m!=='bt');$('sympn').classList.toggle('hide',C.m==='live');$('livepn').classList.toggle('hide',C.m!=='live');$('livex').classList.toggle('hide',C.m!=='live');$('cmpn').classList.toggle('hide',C.m!=='live'||(C.lmk||'tw')!=='tw');document.querySelectorAll('#lmk button').forEach(b=>b.classList.toggle('on',b.dataset.k===(C.lmk||'tw')));$('aicfg').classList.toggle('hide',C.m!=='ai');$('chips').classList.toggle('hide',C.m==='ai');$('symf').classList.toggle('hide',C.m==='ai');$('aipn').classList.toggle('hide',C.m!=='ai');$('conspn').classList.toggle('hide',C.m!=='ai'||C.mk!=='tw');sliders();feeUI();v2UI()}
+ $('sym').value=C.sym;$('cfg').classList.toggle('hide',C.m!=='bt');$('sympn').classList.toggle('hide',C.m==='live');$('livepn').classList.toggle('hide',C.m!=='live');if(C.m!=='live')$('xapn').classList.add('hide');$('livex').classList.toggle('hide',C.m!=='live');$('cmpn').classList.toggle('hide',C.m!=='live'||(C.lmk||'tw')!=='tw');document.querySelectorAll('#lmk button').forEach(b=>b.classList.toggle('on',b.dataset.k===(C.lmk||'tw')));$('aicfg').classList.toggle('hide',C.m!=='ai');$('chips').classList.toggle('hide',C.m==='ai');$('symf').classList.toggle('hide',C.m==='ai');$('aipn').classList.toggle('hide',C.m!=='ai');$('conspn').classList.toggle('hide',C.m!=='ai'||C.mk!=='tw');sliders();feeUI();v2UI()}
 let SEQ=0,first=true;
 function norm(mk,v){let x=(v||'').trim().toUpperCase().replace(/\s+/g,'');if(mk==='tw')x=x.replace(/\.(TW|TWO)$/,'');if(mk==='crypto')x=x.replace(/[-\/]?(USDT|USD)$/,'');return x}
 function busy(on,t){$('busy').classList.toggle('hide',!on);if(t)$('busyt').textContent=tr(t);$('load').disabled=on;$('respn').classList.toggle('stale',on)}
@@ -248,6 +250,17 @@ function v2line(M,mk){const c=M.cfg||{},f=M.filter,L=Object.keys(M.lock||{}),cur
 /* 真實行情比較：B（ai_live.json 台股）、A／10 位 AI／0050 買入持有（ai_arena.json），都從 START 收盤起算 */
 let ARENA=null;
 const HIST=[['Top20（21 天檢查）',' A',.946350,-.2329,.689,183],['Top20（每日檢查）',' A2',1.196425,-.1920,.683,186],['0050 買入持有','',1.176026,-.2748,null,0]];
+/* 美股／虛擬幣：10 位 AI 交易員各自獨立帳戶（data/ai_arena_us.json、ai_arena_crypto.json，scripts/ai_arena_ext.mjs 每日寫入），無大盤濾網 */
+let XA={};
+async function xarenaUI(mk){const box=$('xapn');box.classList.toggle('hide',mk==='tw');if(mk==='tw')return;
+ if(!XA[mk]){try{const r=await fetch('data/ai_arena_'+mk+'.json?t='+Date.now(),{cache:'no-store'});XA[mk]=r.ok?await r.json():{}}catch(e){XA[mk]={}}}
+ const A=XA[mk],bd=(A.board||[]).slice().sort((a,b)=>b.ret-a.ret);$('xapd').textContent=A.start?' '+tr('自')+' '+A.start+' · '+(A.lastDate||''):'';
+ $('xapnote').textContent=tr('10 位交易員各 10 萬虛擬資金，各用自己的訊號買賣，沒有大盤濾網、沒有停損；收盤決策、隔日開盤成交，費用 0.1%。以下紀錄為模擬，不代表實際獲利。');
+ const fp=v=>v==null||isNaN(v)?'—':pct(v);
+ let h='<div class="tw" style="max-height:none"><table><tr><th>'+tr('交易員')+'</th><th>'+tr('報酬')+'</th><th>'+tr('最大回撤')+'</th></tr>'+bd.map((t,i)=>`<tr><td>${i+1}. ${escH(t.name)}<small>${escH(t.style)} · ${t.pos.length?t.pos.map(p=>escH(p.sym)).join(' '):tr('現金')}</small></td><td class="${cls(t.ret)}">${fp(t.ret)}</td><td class="dn">${fp(t.mdd)}</td></tr>`).join('')+'</table></div>';
+ const tl=[];(A.accs||[]).forEach(a=>a.trades.forEach(t=>tl.push({...t,n:a.name})));tl.sort((a,b)=>b.date<a.date?-1:b.date>a.date?1:0);
+ h+='<details open><summary>'+tr('最近成交')+'</summary><div class="tw" style="max-height:none"><table class="hs"><tr><th>'+tr('日期')+'</th><th>'+tr('成交')+'</th><th>'+tr('價格')+'</th></tr>'+tl.slice(0,30).map(t=>`<tr><td>${t.date.slice(5)}<small>${escH(t.n)}</small></td><td>${t.side==='BUY'?tr('買'):tr('賣')} ${escH(t.sym)}</td><td>${t.px}${t.pnl!=null?'<small>'+pct(t.pnl)+'</small>':''}</td></tr>`).join('')+'</table></div></details>';
+ $('xap').innerHTML=h}
 async function arenaUI(MB){const el=$('cmp');if(!ARENA){try{const r=await fetch('data/ai_arena.json?t='+Date.now(),{cache:'no-store'});ARENA=r.ok?await r.json():{}}catch(e){ARENA={}}}
  const A=ARENA,st=A.start||'2026-11-16';$('cmpd').textContent=tr('自')+' '+st+' '+tr('收盤起・各 10 萬虛擬資金');
  $('cmpnote').textContent=tr('全部用真實收盤行情：收盤決策、隔日開盤成交，費稅照實盤，配息入帳。10 位 AI 各自獨立買賣當期 0050 成分股，不跟單、不影響 0050 擇時帳戶。勝率＝已平倉交易中賺錢的比例。');
@@ -265,8 +278,8 @@ async function arenaUI(MB){const el=$('cmp');if(!ARENA){try{const r=await fetch(
 let LIVE=null;const MKN={tw:'台股',us:'美股',crypto:'虛擬幣'},BN={tw:'0050',us:'SPY',crypto:'BTC'};
 async function live(){const mk=C.lmk||'tw';$('kpn').classList.add('hide');$('kpn2').classList.add('hide');
  if(!LIVE){busy(true,'載入中…');try{const r=await fetch('data/ai_live.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);LIVE=await r.json()}catch(e){busy(false);showErr('實戰資料尚未產生，請稍後再試');return}busy(false)}
- showErr('');const M=LIVE[mk],cur=mk==='tw'?'NT$':'$';$('cmpn').classList.toggle('hide',mk!=='tw');if(mk==='tw')arenaUI(M);/* 實盤暫停：顯示暫停訊息，歷史紀錄照常顯示 */
- {const pz=LIVE.paused||(LIVE.pausedMk&&LIVE.pausedMk[mk]),el=$('lpause');el.classList.toggle('hide',!pz);if(pz)el.textContent='⏸ '+tr('暫停中')+'（'+tr('自')+' '+pz.since+tr('起；策略尚未經無偏差研究，恢復需使用者同意。以下為暫停前的歷史紀錄')+'）';
+ showErr('');const M=LIVE[mk],cur=mk==='tw'?'NT$':'$';$('cmpn').classList.toggle('hide',mk!=='tw');if(mk==='tw')arenaUI(M);xarenaUI(mk);/* 實盤暫停：顯示暫停訊息，歷史紀錄照常顯示 */
+ {const pz=LIVE.paused||(LIVE.pausedMk&&LIVE.pausedMk[mk]),el=$('lpause');el.classList.toggle('hide',!pz);if(pz)el.textContent='⏸ '+tr('暫停中')+'（'+tr('自')+' '+pz.since+tr('起；這個單帳戶跟單版暫停，以下為暫停前的歷史紀錄')+(mk==='tw'?'':'。'+tr('10 位機器人各自獨立交易的紀錄在下方'))+'）';
   const B=M&&M.strategy&&M.strategy.id==='B',PL=!B&&M&&M.plan,sb=$('lstrat');sb.classList.toggle('hide',!(B||PL));$('ldesc').classList.toggle('hide',!!(B||PL));
   if(PL){const f=M.filter||{};sb.innerHTML='';const h=document.createElement('b');h.textContent=tr('策略')+'：'+tr('0050 擇時（加權指數 200 日線 ±2%）')+' · '+tr('自')+' '+PL.from+' '+tr('開盤起');sb.appendChild(h);
    const ln=t=>{const d=document.createElement('div');d.style.fontSize='13px';d.style.marginTop='4px';d.textContent=t;sb.appendChild(d)};
