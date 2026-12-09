@@ -1,8 +1,8 @@
 {
-  "percent": 38,
+  "percent": 42.5,
   "level": "green",
   "levelLabel": "綠燈",
-  "updated": "2026-12-08 中午",
+  "updated": "2026-12-09 早上",
   "resetAt": "2026-12-10T09:10:00+08:00",
   "note": "正常運作，可放心做研究、巡網路、試新工具",
   "history": [
@@ -315,6 +315,12 @@
     {
       "updated": "2026-12-08 中午",
       "percent": 38,
+      "level": "green",
+      "levelLabel": "綠燈"
+    },
+    {
+      "updated": "2026-12-09 早上",
+      "percent": 42.5,
       "level": "green",
       "levelLabel": "綠燈"
     }
