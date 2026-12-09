@@ -446,7 +446,7 @@ function mapBox(n,k,idx){const d=mapDef(k),s=mapStat(n,k),nm=esc(mapName(k)),sh=
 function mapRow(n,r){if(r=="r8")return"";if(r=="r7")return`<div class="mp-r r7 mp-combo"><div class="mp-grp">`+mapBox(n,"bin")+mapBox(n,"bag")+`</div></div>`;const es=MAPEQ.filter(e=>e.row==r);let cells=[];for(const e of es){const c=e.times||1;for(let i=1;i<=c;i++)cells.push(mapBox(n,e.k,e.times?i:0))}
  return`<div class="mp-r ${cells.length>1?"pair":""} ${r}">`+cells.join("")+`</div>`}
 function mapPage(){const none=!(S.items||[]).length;const store=S.items.filter(i=>(i.floor||0)>0),sp=mapSpare();
- let o=`<div class="seg" style="margin-bottom:8px">${machSeg()}</div>`;
+ let o=`<div class="seg" style="margin-bottom:8px">${machSeg()}</div><a class="btn" href="3d.html" style="display:block;text-align:center;text-decoration:none;margin:0 0 6px">🧊 3D 檢視（試做）</a>`;
  if(none)return o+`<div class="lk">尚無倉儲資料可顯示（無紀錄）。</div>`+(window.WHC&&WHC.on?`<button class="btn ac" onclick="WHC.pull(true);toast('重新讀取雲端資料…')">重新讀取雲端資料</button>`:"");
  const stN=store.reduce((a,i)=>a+i.floor,0);
  o+=`<button type="button" class="mp-store s-${store.length||sp.length?"ok":"none"}" onclick="mapStore()"><span class="mp-store-t">📦 現場倉儲</span><small>${store.length?"現場 "+store.length+" 項・共 "+stN+" 件":"現場：無紀錄"}${sp.length?"<br>備用機："+sp.map(i=>esc(label(i))+"（倉 "+i.qty+"）").join("、"):""}<br>吹料鼓風機：${mapBlowItems().length?"備用 "+mapBlowItems().map(i=>esc(label(i))+"（倉 "+i.qty+"）").join("、"):"備用 1 台（清單尚無品項）"}</small></button>`;

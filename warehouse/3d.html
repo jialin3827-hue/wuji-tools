@@ -1,0 +1,319 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>花壇倉儲 3D 檢視（試做）</title>
+<link rel="icon" href="data:,">
+<script>
+/* 沒登入（或登入逾時）就照平面圖的做法回到 index.html 登入 */
+(function(){try{var x=JSON.parse(sessionStorage.getItem("whS")||"null");if(!x||!(x.exp>Date.now()))location.replace("index.html#map")}catch(e){location.replace("index.html#map")}})();
+</script>
+<script src="config.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#E9EEF5;font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1E293B;-webkit-tap-highlight-color:transparent}
+#bar{position:fixed;top:0;left:0;right:0;height:calc(48px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0;display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#1E1B4B,#312E81 60%,#0E7490);color:#fff;z-index:5}
+#bar .t{flex:1;min-width:0;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .t small{font-weight:500;font-size:11px;opacity:.8;margin-left:4px}
+.b{appearance:none;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:13px;font-weight:700;padding:7px 10px;border-radius:999px;text-decoration:none;white-space:nowrap;cursor:pointer;line-height:1.1}
+.b:active{background:rgba(255,255,255,.3)}
+#cv{position:fixed;left:0;right:0;bottom:0;top:calc(48px + env(safe-area-inset-top));touch-action:none}
+#cv canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#labels{position:fixed;left:0;right:0;bottom:0;top:calc(48px + env(safe-area-inset-top));pointer-events:none;overflow:hidden;z-index:2}
+.ml{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding:3px 7px;border-radius:8px;border:2px solid #94A3B8;background:rgba(255,255,255,.92);font-size:12px;font-weight:800;white-space:nowrap;line-height:1.15;text-align:center;box-shadow:0 1px 4px rgba(15,23,42,.25);will-change:transform}
+.ml small{display:block;font-size:10px;font-weight:600;color:#475569}
+.ml.st{border-style:dashed;border-color:#15803D;background:rgba(236,253,245,.92)}
+.ml.ok{border-color:#16A34A;background:rgba(232,247,238,.95)}.ml.low{border-color:#E11D48;background:rgba(254,226,226,.95)}.ml.zero{border-color:#F59E0B;background:rgba(255,241,220,.95)}.ml.none{border-color:#94A3B8}
+body[data-lab="1"] .ml small{display:none}
+body[data-lab="2"] .ml small{display:none}body[data-lab="2"] .ml{font-size:10px;padding:2px 4px;border-radius:6px}body[data-lab="2"] .ml .u{display:none}
+body[data-st="0"] .ml.st small{display:none}body[data-lab="2"] .ml.st{font-size:11px;padding:2px 6px}
+#leg{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:3;background:rgba(255,255,255,.92);border:1px solid #CBD5E1;border-radius:10px;font-size:11px;color:#334155;max-width:calc(100% - 16px);box-shadow:0 1px 4px rgba(15,23,42,.15)}
+#leg summary{cursor:pointer;padding:6px 10px;font-weight:700;list-style:none}
+#leg summary::-webkit-details-marker{display:none}
+#leg .in{padding:0 10px 8px;display:flex;flex-wrap:wrap;gap:4px 10px;max-width:360px}
+#leg i{display:inline-block;width:11px;height:11px;border-radius:3px;border:2px solid;vertical-align:-2px;margin-right:3px}
+#leg .src{flex-basis:100%;color:#64748B;margin-top:2px}
+#msg{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:4;background:rgba(255,255,255,.95);border:1px solid #CBD5E1;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;text-align:center;max-width:88%;box-shadow:0 2px 10px rgba(15,23,42,.15)}
+#msg a{color:#1D4ED8}
+#leg[open]~#tip{display:none}
+#tip{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:3;font-size:11px;color:#475569;background:rgba(255,255,255,.85);border-radius:8px;padding:4px 8px;pointer-events:none}
+.modal{position:fixed;inset:0;z-index:10;background:rgba(15,23,42,.45);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:560px;max-height:82vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));font-size:14px;-webkit-overflow-scrolling:touch}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:16px;max-height:80vh}}
+.sheet h3{font-size:15px;color:#312E81;margin:14px 0 8px}.sheet h3:first-child{margin-top:0}
+.sheet .lk{font-size:13px;color:#475569;line-height:1.5}
+.sheet .row{display:flex;align-items:center;gap:8px;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin:6px 0}
+.sheet .row.st-rep{border-color:#FDBA74}
+.sheet .row .t{flex:1;min-width:0}.sheet .row .s{font-size:12px;color:#64748B;margin-top:2px}
+.sheet .row .q{font-weight:800;font-size:18px}.sheet .row .q.low{color:#E11D48}
+.sheet details{margin-top:8px}.sheet summary{cursor:pointer;font-size:14px;padding:4px 0}
+.sheet .ro{font-size:12px;color:#64748B;background:#F1F5F9;border-radius:8px;padding:6px 8px;margin-top:10px}
+.cl{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1px solid #94A3B8;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+</style></head><body>
+<div id="bar"><a class="b" href="index.html#map">← 回平面圖</a><div class="t">3D 檢視<small>試做</small></div><button class="b" id="reset" type="button">重設視角</button><button class="b" id="view" type="button">俯視</button></div>
+<div id="cv"></div><div id="labels"></div>
+<details id="leg"><summary>圖例 ▾</summary><div class="in">
+<span><i style="border-color:#16A34A;background:#E8F7EE"></i>正常</span><span><i style="border-color:#E11D48;background:#FEE2E2"></i>庫存低</span><span><i style="border-color:#F59E0B;background:#FFF1DC"></i>安裝中 0</span><span><i style="border-color:#94A3B8;background:#F1F5F9"></i>無紀錄／無備品</span><span><i style="border-color:#94A3B8;border-style:dashed"></i>沒有安裝（半透明）</span><span><i style="border-color:#7C3AED;background:#EDE9FE"></i>拆下待修</span>
+<span class="src" id="src">資料：讀取中…</span><span class="src">設備底座的顏色＝狀態；點設備看備品明細。此頁只讀取資料。</span></div></details>
+<div id="tip">拖曳旋轉・雙指／滾輪縮放・點設備看明細</div>
+<div id="msg">3D 場景載入中…</div>
+<div id="md" class="modal"><div class="sheet" role="dialog" aria-modal="true"><div id="sh"></div><button class="cl" id="mdx" type="button">關閉</button></div></div>
+<script>
+/* ---------- 資料與規則（唯讀） ---------- */
+window.WH3D=(function(){
+ const LS_KEY="wuji-wh-v1";
+ async function loadData(){
+  const C=window.WH_CLOUD||{},c=JSON.parse(sessionStorage.getItem("whC")||"null");
+  if(C.url&&C.anon&&c&&c.p_u){
+   try{
+    const r=await fetch(C.url+"/rest/v1/rpc/wh_get",{method:"POST",headers:{apikey:C.anon,Authorization:"Bearer "+C.anon,"Content-Type":"application/json"},body:JSON.stringify({u:c.p_u,ph:c.ph})});
+    const j=await r.json().catch(()=>null);
+    if(!r.ok){if(j&&j.message=="auth"){location.replace("index.html#map");return null}throw new Error((j&&j.message)||r.status)}
+    if(j&&!j.empty&&j.data)return{data:j.data,src:"雲端資料（唯讀）"};
+   }catch(e){const l=JSON.parse(localStorage.getItem(LS_KEY)||"null");return l?{data:l,src:"本機快取（雲端讀取失敗："+e.message+"）"}:null}
+  }
+  const l=JSON.parse(localStorage.getItem(LS_KEY)||"null");return l?{data:l,src:C.url?"本機快取（這個分頁沒有雲端登入資訊）":"本機資料"}:null;
+ }
+ /* 直接沿用 index.html 的同一份程式（同一套機台、關聯、狀態規則）。
+    放在隔離的範圍裡執行：儲存動作只寫進假的 localStorage、不載入 cloud.js，所以不會寫入任何資料；
+    權限固定當成「檢視者」，彈窗不會出現任何修改按鈕。 */
+ async function loadRules(data){
+  const src=await (await fetch("index.html",{cache:"no-cache"})).text();
+  const blocks=[...src.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+  let code=blocks.find(b=>b.includes("function mapEq(")&&b.includes("function mapStat("));
+  if(!code)throw new Error("平面圖程式找不到配置圖規則");
+  code=code.replace(/^document\.querySelectorAll\("nav button"\)[^\n]*$/m,"");
+  const snap=JSON.stringify(data);
+  const fakeLS={getItem:k=>k==LS_KEY?snap:null,setItem(){},removeItem(){}};
+  const realS=JSON.parse(sessionStorage.getItem("whS")||"null");
+  const fakeSS={getItem:k=>k=="whS"&&realS?JSON.stringify(Object.assign({},realS,{role:"viewer"})):null,setItem(){},removeItem(){}};
+  const sh={innerHTML:""},cl={add(){},remove(){},toggle(){},contains(){return false}},stub={style:{},classList:cl,focus(){},innerHTML:""};
+  const md={classList:cl};
+  const ex=["MAPEQ","MAPHP","mapDef","mapName","mapStat","mapLine","mapEq","mapStore","mapMach","mapSpare","mapBlowItems","mapDh","label"];
+  const args=["localStorage","sessionStorage","window","location","sh","md","lg","m","lf","lu","alert","confirm","prompt"];
+  const f=new Function(...args,code+"\n;return{"+ex.map(n=>n+":(typeof "+n+"!=='undefined'?"+n+":undefined)").join(",")+"};");
+  const api=f(fakeLS,fakeSS,{},{hash:"#map",href:"",search:""},sh,md,stub,stub,stub,stub,()=>{},()=>false,()=>null);
+  for(const n of ex)if(api[n]===undefined)throw new Error("平面圖程式缺少 "+n);
+  api.sheet=fn=>{sh.innerHTML="";fn();return sh.innerHTML};
+  return api;
+ }
+ function clean(html){
+  const t=document.createElement("template");t.innerHTML=html;
+  t.content.querySelectorAll("button,input,select,textarea,label,script,a").forEach(e=>e.remove());
+  t.content.querySelectorAll("*").forEach(e=>{for(const a of [...e.attributes])if(/^on/i.test(a.name)||a.name=="href")e.removeAttribute(a.name)});
+  return t.innerHTML;
+ }
+ return{loadData,loadRules,clean};
+})();
+</script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+
+const $=id=>document.getElementById(id);
+const msg=t=>{const m=$("msg");if(t==null){m.style.display="none";return}m.innerHTML=t;m.style.display="block"};
+const COL={ok:0x16A34A,low:0xE11D48,zero:0xF59E0B,none:0x94A3B8,fix:0x7C3AED,off:0x94A3B8};
+
+/* ---------- 場景 ---------- */
+const host=$("cv");
+const dpr=Math.min(window.devicePixelRatio||1,2);
+const renderer=new THREE.WebGLRenderer({antialias:dpr<2,powerPreference:"default"});
+renderer.setPixelRatio(dpr);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+host.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xE9EEF5);
+const camera=new THREE.PerspectiveCamera(40,1,0.5,400);
+scene.add(new THREE.HemisphereLight(0xFFFFFF,0x9AA5B4,2.2));
+const sun=new THREE.DirectionalLight(0xFFFFFF,1.6);sun.position.set(8,20,12);scene.add(sun);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=0.12;
+controls.minDistance=5;controls.maxDistance=180;controls.maxPolarAngle=Math.PI*0.47;
+controls.zoomToCursor=true;controls.screenSpacePanning=true;
+controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+
+/* 材質（共用） */
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:0},o));
+const mat={cream:M(0xF3EEE3),blue:M(0x2563EB),dblue:M(0x1E40AF),steel:M(0xD3DAE2,{metalness:.2,roughness:.38}),gray:M(0x8B939E),dgray:M(0x5B6470),green:M(0x16A34A),red:M(0xDC2626),white:M(0xFAFAFA),wood:M(0xC9A46B),water:M(0x38BDF8,{transparent:true,opacity:.7}),floor:M(0xDCE3EC),line:M(0xFFFFFF),dark:M(0x334155)};
+const ghost=new THREE.MeshStandardMaterial({color:0xB8C1CC,transparent:true,opacity:.28,depthWrite:false});
+const ghostFix=new THREE.MeshStandardMaterial({color:0xA78BFA,transparent:true,opacity:.45,depthWrite:false});
+const G={box:new THREE.BoxGeometry(1,1,1),cyl:new THREE.CylinderGeometry(.5,.5,1,20),cone4:new THREE.ConeGeometry(.5,1,4,1,false,Math.PI/4),cone:new THREE.ConeGeometry(.5,1,20),torus:new THREE.TorusGeometry(.5,.12,10,28)};
+function part(g,m,sx,sy,sz,x,y,z,rx=0,ry=0,rz=0){const o=new THREE.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);return o}
+const B=(m,w,h,d,x,y,z)=>part(G.box,m,w,h,d,x,y+h/2,z);
+
+/* 地板 */
+const floor=part(G.box,mat.floor,60,.1,44,1.6,-.05,-2);scene.add(floor);
+
+/* ---------- 設備模型（簡單幾何） ---------- */
+const BUILD={
+ motor(){const g=new THREE.Group();g.add(B(mat.dgray,.9,.12,.7,0,0,0));g.add(part(G.cyl,mat.gray,.62,1.0,.62,0,.48,0,0,0,Math.PI/2));
+  for(let i=-2;i<=2;i++)g.add(part(G.cyl,mat.dgray,.66,.04,.66,i*.17,.48,0,0,0,Math.PI/2));
+  g.add(part(G.cyl,mat.steel,.12,.3,.12,.62,.48,0,0,0,Math.PI/2));g.foot=[1.0,.8];return g},
+ belt(){const g=new THREE.Group();g.add(B(mat.blue,.32,1.0,1.1,0,0,0));g.add(B(mat.dblue,.34,.08,1.12,0,.55,0));g.foot=[.5,1.2];return g},
+ panel(){const g=new THREE.Group();g.add(B(mat.cream,.8,1.9,.55,0,0,0));g.add(B(mat.blue,.7,1.7,.04,0,.12,.29));
+  for(const y of [1.45,1.05])g.add(part(G.cyl,mat.dblue,.3,.05,.3,0,y,.32,Math.PI/2,0,0));
+  for(const y of [1.45,1.05])g.add(part(G.torus,mat.white,.28,.28,.4,0,y,.33));
+  g.add(B(mat.white,.32,.16,.03,0,.55,.32));g.foot=[1.0,.75];return g},
+ extruder(){const g=new THREE.Group();
+  for(const z of [-.9,.9])for(const x of [-.25,.25])g.add(B(mat.dgray,.08,.35,.08,x,0,z));
+  g.add(B(mat.cream,.66,.8,2.3,0,.35,0));g.add(B(mat.blue,.68,.1,2.32,0,.55,0));g.add(B(mat.blue,.68,.06,2.32,0,1.1,0));
+  for(let i=0;i<4;i++)g.add(B(mat.white,.04,.14,.22,-.35,.75,-.75+i*.5));
+  g.add(B(mat.steel,.2,.22,.2,0,1.15,-.6));
+  g.add(part(G.cone4,mat.steel,.95,.7,.95,0,1.37+.35,-.6,Math.PI,0,0));
+  g.add(part(G.cyl,mat.steel,.18,.25,.18,0,.55,1.25,Math.PI/2,0,0));g.foot=[.9,2.6];return g},
+ tank(){const g=new THREE.Group();for(const z of [-1.6,0,1.6])for(const x of [-.3,.3])g.add(B(mat.dgray,.06,.45,.06,x,0,z));
+  g.add(B(mat.steel,.75,.08,3.8,0,.45,0));g.add(B(mat.steel,.06,.35,3.8,-.36,.5,0));g.add(B(mat.steel,.06,.35,3.8,.36,.5,0));
+  g.add(B(mat.steel,.75,.35,.06,0,.5,-1.9));g.add(B(mat.steel,.75,.35,.06,0,.5,1.9));g.add(B(mat.water,.66,.02,3.7,0,.72,0));
+  for(const x of [-.15,0,.15])g.add(part(G.cyl,mat.line,.025,3.9,.025,x,.78,0,Math.PI/2,0,0));g.foot=[1.0,4.1];return g},
+ dehumid(){const g=new THREE.Group();g.add(B(mat.dgray,.7,.08,.6,0,0,0));g.add(part(G.cyl,mat.gray,.6,.3,.6,-.08,.42,0,0,0,Math.PI/2));
+  g.add(B(mat.gray,.3,.3,.3,.3,.08,0));g.add(part(G.cyl,mat.water,.14,.18,.14,.3,.5,0));g.foot=[.9,.8];return g},
+ pellet(){const g=new THREE.Group();g.add(B(mat.blue,.4,.7,.7,-.42,0,0));g.add(B(mat.cream,.5,.85,.75,0,0,0));g.add(B(mat.blue,.4,.6,.65,.42,0,0));
+  g.add(part(G.cyl,mat.steel,.36,.06,.36,0,.5,.39,Math.PI/2,0,0));g.foot=[1.4,1.0];return g},
+ shaker(){const g=new THREE.Group();for(const x of [-.35,.35])for(const z of [-.25,.25]){g.add(B(mat.dgray,.08,.12,.08,x,0,z));g.add(part(G.cyl,mat.steel,.1,.28,.1,x,.26,z))}
+  g.add(B(mat.green,.95,.22,.7,0,.4,0));g.add(B(mat.steel,.85,.05,.6,0,.62,0));
+  g.add(B(mat.red,.55,.28,.4,0,0,.62));g.foot=[1.1,1.3];return g},
+ blow(){const g=new THREE.Group();g.add(B(mat.dgray,.7,.1,.5,0,0,0));g.add(part(G.cyl,mat.gray,.72,.28,.72,-.05,.48,0,Math.PI/2,0,0));
+  g.add(part(G.torus,mat.steel,.62,.62,.9,-.05,.48,.15));g.add(part(G.cyl,mat.dgray,.3,.36,.3,.35,.38,0,0,0,Math.PI/2));g.foot=[.9,.7];return g},
+ bin(){const g=new THREE.Group();for(const x of [-.55,.55])for(const z of [-.55,.55])g.add(B(mat.dgray,.08,1.9,.08,x,0,z));
+  g.add(B(mat.dgray,1.2,.08,1.2,0,1.85,0));g.add(part(G.cyl,mat.steel,1.1,1.5,1.1,0,2.7,0));g.add(part(G.cone,mat.steel,1.1,.55,1.1,0,1.72,0,Math.PI,0,0));
+  g.foot=[1.4,1.4];return g},
+ bag(){const g=new THREE.Group();g.add(B(mat.wood,.95,.12,.95,0,0,0));g.add(B(mat.white,.8,.8,.8,0,.12,0));g.add(part(G.cyl,mat.white,.2,.2,.2,0,1.0,0));g.foot=[1.1,1.1];return g}
+};
+
+/* 每條線的配置：x＝線內左右，z＝前到後（主馬達在前） */
+const LAYOUT=[
+ ["motor",-.55,-11.2],["belt",.55,-11.2],
+ ["panel",-.7,-8.6],["extruder",.55,-8.6],
+ ["tank",.55,-4.8],
+ ["dehumid",.75,-2.2],
+ ["pellet",.45,-.6],
+ ["shaker",.3,1.2,1],["shaker",.3,2.8,2],
+ ["blow",-.6,4.4],
+ ["bin",.3,6.8],["bag",.3,7.3]
+];
+const LINE_X=n=>(3.5-n)*2.9; /* 1 號機在右（+x），6 號機在左 */
+const STORE={x:LINE_X(1)+2.75,z:-9.2};
+const pickables=[];const equips=[];const lineAnchors=[];
+
+function statusBase(foot){const w=foot[0]+.3,d=foot[1]+.3;
+ const m=new THREE.MeshBasicMaterial({color:COL.none,transparent:true,opacity:.45});
+ const plate=part(G.box,m,w,.04,d,0,.02,0);
+ const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,.06,d)),new THREE.LineBasicMaterial({color:COL.none}));edge.position.y=.04;
+ return{plate,edge}}
+
+for(let n=1;n<=6;n++){
+ const lx=LINE_X(n);
+ for(const [k,x,z,idx] of LAYOUT){
+  const g=BUILD[k]();g.position.set(lx+x,0,z);
+  const base=statusBase(g.foot);g.add(base.plate);g.add(base.edge);
+  g.traverse(o=>{if(o.isMesh){o.userData.pick={n,k};o.userData.orig=o.material;pickables.push(o)}});
+  scene.add(g);equips.push({n,k,g,base});
+ }
+ lineAnchors.push({n,pos:new THREE.Vector3(lx,3.6,-11.2)});
+}
+/* 線與線之間的地面分隔 */
+for(let n=1;n<6;n++){const x=(LINE_X(n)+LINE_X(n+1))/2;scene.add(part(G.box,new THREE.MeshBasicMaterial({color:0xA3B1C2}),.05,.02,20,x,.01,-2))}
+
+/* 現場倉儲（1 號機右側） */
+const store=new THREE.Group();store.position.set(STORE.x,0,STORE.z);
+{const w=2.0,d=4.2;store.add(part(G.box,new THREE.MeshBasicMaterial({color:0xD1FAE5,transparent:true,opacity:.7}),w,.03,d,0,.015,0));
+ const pts=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2],[-w/2,-d/2]].map(([x,z])=>new THREE.Vector3(x,.05,z));
+ const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x15803D,dashSize:.3,gapSize:.2}));ln.computeLineDistances();store.add(ln);
+ const sm=BUILD.motor();sm.position.set(0,.12,-1);sm.add(B(mat.wood,1.1,.12,.9,0,-.12,0));store.add(sm);
+ const sb=BUILD.blow();sb.position.set(0,.12,1);sb.add(B(mat.wood,1.0,.12,.8,0,-.12,0));store.add(sb);}
+store.traverse(o=>{if(o.isMesh){o.userData.pick={store:1};pickables.push(o)}});
+scene.add(store);
+const storeAnchor=new THREE.Vector3(STORE.x,0,STORE.z+2.3);
+
+/* ---------- 標籤（HTML，永遠看得到） ---------- */
+const labelsEl=$("labels");
+const lineLabels=lineAnchors.map(a=>{const d=document.createElement("div");d.className="ml none";d.innerHTML=a.n+" 號<span class=u>機</span>";labelsEl.appendChild(d);return{...a,el:d}});
+const storeLabel=document.createElement("div");storeLabel.className="ml st";storeLabel.innerHTML="📦 現場倉儲";labelsEl.appendChild(storeLabel);
+const v=new THREE.Vector3();
+function scr(pos,W,H){v.copy(pos).project(camera);let x=(v.x+1)/2*W,y=(1-v.y)/2*H;if(v.z>1){x=W-x;y=H}return[x,y]}
+function placeLabel(el,pos,W,H,below){let[x,y]=scr(pos,W,H);const m=6,hw=el.offsetWidth/2||24,h=el.offsetHeight||20;
+ if(below)y+=h;x=Math.min(Math.max(x,hw+m),W-hw-m);y=Math.min(Math.max(y,h+m),H-m);el.style.transform=`translate(${x-hw}px,${y-h}px)`}
+let compact=-1;
+function updateLabels(){const W=host.clientWidth,H=host.clientHeight;
+ /* 機台間距太窄（手機）就只顯示精簡標籤，避免互相蓋住 */
+ const a=scr(lineLabels[0].pos,W,H),b=scr(lineLabels[1].pos,W,H),gap=Math.hypot(a[0]-b[0],a[1]-b[1]);const c=gap<62?2:gap<70?1:0;document.body.dataset.st=gap>=110?"1":"0";
+ if(c!==compact){compact=c;document.body.dataset.lab=c}
+ for(const l of lineLabels)placeLabel(l.el,l.pos,W,H);placeLabel(storeLabel,storeAnchor,W,H,true)}
+
+/* ---------- 視角 ---------- */
+const CENTER=new THREE.Vector3((LINE_X(6)+STORE.x)/2,0,-2.2);
+const BOX=[];for(const x of [LINE_X(6)-1.2,STORE.x+1.1])for(const z of [-12.2,7.8])for(const y of [0,3.6])BOX.push(new THREE.Vector3(x,y,z));
+let mode="oblique";
+function fit(dir){/* 找出剛好能看到整個廠區的距離 */
+ camera.updateProjectionMatrix();let d=10;
+ for(;d<220;d+=1){camera.position.copy(CENTER).addScaledVector(dir,d);camera.lookAt(CENTER);camera.updateMatrixWorld();
+  if(BOX.every(p=>{const q=p.clone().project(camera);return Math.abs(q.x)<.94&&q.y<.86&&q.y>-.94&&q.z<1}))break}
+ return d}
+function setView(m){mode=m;const portrait=host.clientWidth/host.clientHeight<.8;
+ const dir=m=="top"?new THREE.Vector3(0,1,.0001).normalize():portrait?new THREE.Vector3(0,1.5,.8).normalize():new THREE.Vector3(0,1.05,.95).normalize();
+ controls.target.copy(CENTER);const d=fit(dir);camera.position.copy(CENTER).addScaledVector(dir,d);camera.lookAt(CENTER);controls.update();
+ $("view").textContent=m=="top"?"斜視":"俯視";need()}
+$("reset").onclick=()=>setView(mode);
+$("view").onclick=()=>setView(mode=="top"?"oblique":"top");
+
+/* ---------- 繪製（有變動才畫） ---------- */
+let dirty=true;const need=()=>{dirty=true};
+function resize(){const W=host.clientWidth,H=host.clientHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();need()}
+addEventListener("resize",()=>{resize();updateLabels()});
+controls.addEventListener("change",need);
+function loop(){requestAnimationFrame(loop);const moved=controls.update();if(moved||dirty){renderer.render(scene,camera);updateLabels();dirty=false}}
+resize();setView("oblique");loop();
+/* 自檢用：查設備在畫面上的位置、目前視角（唯讀） */
+WH3D.where=(n,k)=>{const e=equips.find(x=>x.n==n&&x.k==k);if(!e)return null;const c=centerOf(e.g).project(camera);const r=renderer.domElement.getBoundingClientRect();return{x:r.left+(c.x+1)/2*r.width,y:r.top+(1-c.y)/2*r.height}};
+WH3D.cam=()=>({p:camera.position.toArray().map(x=>+x.toFixed(2)),dist:+camera.position.distanceTo(controls.target).toFixed(2),mode});
+msg("讀取倉儲資料…");
+
+/* ---------- 點選 ---------- */
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;const act=new Set();
+renderer.domElement.addEventListener("pointerdown",e=>{if(e.isPrimary)act.clear();act.add(e.pointerId);down=act.size==1?{id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}:null});
+addEventListener("pointerup",e=>{act.delete(e.pointerId);if(!down||down.id!==e.pointerId)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;if(d<10&&dt<700)pick(e)});
+addEventListener("pointercancel",e=>{act.delete(e.pointerId);down=null});
+function pick(e){const r=renderer.domElement.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
+ ray.setFromCamera(pt,camera);const hit=ray.intersectObjects(pickables,false)[0];let p=hit&&hit.object.userData.pick;
+ if(!p){/* 手機畫面設備很小：點不到時找 24px 內最近的設備 */let best=null,bd=24;
+  for(const e2 of equips){const c=centerOf(e2.g).project(camera);const x=r.left+(c.x+1)/2*r.width,y=r.top+(1-c.y)/2*r.height,d=Math.hypot(x-e.clientX,y-e.clientY);if(d<bd){bd=d;best={n:e2.n,k:e2.k}}}
+  p=best}
+ if(!p)return;if(p.store)openSheet(()=>API.mapStore());else openSheet(()=>API.mapEq(p.n,p.k))}
+const _b3=new THREE.Box3();function centerOf(g){return(g.userData.c||(g.userData.c=_b3.setFromObject(g).getCenter(new THREE.Vector3()))).clone()}
+for(const l of lineLabels){l.el.style.pointerEvents="auto";l.el.style.cursor="pointer";l.el.onclick=()=>API&&openSheet(()=>API.mapMach(l.n))}
+storeLabel.style.pointerEvents="auto";storeLabel.style.cursor="pointer";storeLabel.onclick=()=>API&&openSheet(()=>API.mapStore());
+
+/* ---------- 彈窗（內容和平面圖相同，唯讀） ---------- */
+let API=null;
+function openSheet(fn){if(!API)return;$("sh").innerHTML=WH3D.clean(API.sheet(fn))+`<div class="ro">3D 試做頁只讀取資料；要修改請回平面圖。</div>`;$("md").classList.add("on")}
+function closeSheet(){$("md").classList.remove("on")}
+$("mdx").onclick=closeSheet;/* 觸控點設備後瀏覽器會補送一次 click；只有在背景上按下又放開才關閉 */
+let mdDown=false;$("md").addEventListener("pointerdown",e=>{mdDown=e.target.id=="md"});
+$("md").addEventListener("click",e=>{if(e.target.id=="md"&&mdDown)closeSheet();mdDown=false});
+addEventListener("keydown",e=>{if(e.key=="Escape")closeSheet()});
+
+/* ---------- 套用狀態 ---------- */
+function applyStatus(){
+ for(const e of equips){
+  const s=API.mapStat(e.n,e.k);const absent=e.k=="dehumid"&&API.mapDh(e.n)=="absent";const fix=s.c=="fix";
+  const c=COL[s.c]??COL.none;e.base.plate.material.color.setHex(c);e.base.plate.material.opacity=s.c=="none"?.35:.6;e.base.edge.material.color.setHex(c);
+  e.g.traverse(o=>{if(o.isMesh&&o!==e.base.plate)o.material=absent?ghost:fix?ghostFix:o.userData.orig});
+  e.g.userData.status=s;
+ }
+ for(const l of lineLabels){const s=API.mapLine(l.n);l.el.className="ml "+s.c;l.el.innerHTML=`${l.n} 號<span class=u>機</span><small>${API.MAPHP[l.n]}HP・${s.t}</small>`}
+ const sp=API.mapSpare();storeLabel.innerHTML=`📦 現場倉儲<small>${sp.length?"備用機 "+sp.length+" 項":"備用機：無紀錄"}・吹料鼓風機備用 1 台</small>`;
+ need();
+}
+
+(async()=>{
+ try{
+  const d=await WH3D.loadData();if(!d){msg('這個瀏覽器還沒有倉儲資料。<br><a href="index.html#map">回平面圖登入</a>');return}
+  API=await WH3D.loadRules(d.data);
+  applyStatus();
+  $("src").textContent="資料："+d.src;msg(null);
+ }catch(e){console.warn(e);msg("讀取失敗："+(e&&e.message||e)+'<br><a href="index.html#map">回平面圖</a>')}
+})();
+</script>
+</body></html>
