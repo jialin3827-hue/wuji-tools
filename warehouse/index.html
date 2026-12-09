@@ -160,6 +160,30 @@ label{font-size:12px;color:var(--mu)}
 .mp-b.mp-off{border-style:dashed;opacity:.75}
 .s-fix{background:#EDE9FE;border-color:#7C3AED;color:#5B21B6}
 .mp-dhst{display:flex;gap:6px;margin-top:6px}.mp-dhst .btn{flex:1;margin:0;padding:10px 4px;font-size:14px}
+
+.mp-ico{display:block;flex:0 0 auto;line-height:0}
+.mp-ico svg{display:block;width:100%;height:auto}
+.mp-b .tx{display:contents}
+.mp-b.circle,.mp-r .circle{border-radius:8px}
+.ico-motor{width:34px}.ico-belt{width:24px}
+.ico-panel{width:26px}.ico-extruder{width:26px}
+.ico-tank{width:54px}.ico-dehumid{width:36px}.ico-pellet{width:54px}
+.ico-shaker{width:26px}.ico-blow{width:40px}.ico-bin{width:42px}.ico-bag{width:42px}
+.mp-r.r1 .mp-b,.mp-r.r2 .mp-b{justify-content:flex-start;padding-top:5px}
+.mhop{font-style:normal;font-size:9px;font-weight:700;line-height:1.1;color:#334155;background:#E2E8F0;border:1px solid #94A3B8;border-radius:3px;padding:0 2px;white-space:nowrap}
+.mp-grp{display:flex;flex-direction:column;width:100%;border:1.5px solid #64748B;border-radius:8px;overflow:hidden;background:#fff}
+.mp-grp .mp-b{border-width:0;border-radius:0}
+.mp-grp .mp-b+.mp-b{border-top:1px dashed #94A3B8}
+@media(max-width:599px){
+ .ico-motor{width:24px}.ico-belt{width:18px}.ico-panel{width:20px}.ico-extruder{width:20px}
+ .ico-shaker{width:20px}.ico-tank{width:46px}.ico-pellet{width:46px}.ico-dehumid{width:32px}
+ .mhop{writing-mode:vertical-rl;font-size:8px;padding:1px 0}
+}
+@media(min-width:600px){
+ .mp-r.pair .mp-b{flex-direction:column;gap:3px}
+ .mp-r .mp-b{flex-direction:column;gap:3px;justify-content:flex-start;padding-top:5px}
+ .mp-b .tx{display:flex;flex-direction:column;align-items:center;gap:1px}
+}
 </style></head><body>
 <header><span class="logo">📦 花壇備品倉儲</span><span class="sp"></span><button class="pill" id="lockBtn" onclick="logout()">登出</button></header>
 <div id="lg" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px"><form id="lf" style="width:100%;max-width:360px" autocomplete="on"><div class="logo" style="font-size:24px;text-align:center">📦 花壇備品倉儲</div><div class="lk" style="text-align:center;margin:6px 0 18px">僅限授權人員登入</div><label for="lu">帳號</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" autofocus><label for="lp">密碼</label><input id="lp" name="password" type="password" autocomplete="current-password" inputmode="numeric" lang="en"><button class="btn ac" id="lb" type="submit">登入</button><div class="lk" style="text-align:center;margin-top:12px">內部備品管理，非正式 ERP・前端簡易登入，非企業級資安<br>電腦請用英文／數字鍵盤輸入密碼</div></form></div>
@@ -402,9 +426,24 @@ function mapStat(n,k){const d=mapDef(k);if(d.none)return{c:"none",t:"無備品"}
 function mapLine(n){const lots=mapLots(n),cnt=lots.reduce((a,e)=>a+e.n,0);if(!lots.length)return{c:"zero",t:"裝 0",cnt};return{c:lots.some(e=>{const it=find(e.id);return it&&LOWI(it)})?"low":"ok",t:"裝 "+cnt,cnt}}
 function machSeg(){return[["mach","依機台"],["item","依備品"],["map","🗺 配置圖"]].map(([k0,v])=>`<button class="pill ${mview==k0?"on":""}" onclick="mview='${k0}';render()">${v}</button>`).join("")}
 function mapHomeRow(){return`<div class="row" onclick="tab='mach';mview='map';render()"><div class="t"><b>🗺 現場配置圖</b><div class="s">1～6 號機設備位置、安裝中備品與庫存 ›</div></div><div class="q">›</div></div>`}
+const S1='stroke="#334155" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
+const MAPICON={
+motor:`<svg viewBox="0 0 48 40" aria-hidden="true"><rect x="4" y="31" width="40" height="5" rx="1" fill="#CBD5E1" ${S1}/><rect x="9" y="27" width="6" height="5" fill="#94A3B8" ${S1}/><rect x="33" y="27" width="6" height="5" fill="#94A3B8" ${S1}/><rect x="7" y="9" width="30" height="19" rx="5" fill="#9CA3AF" ${S1}/><path d="M13 10v17M18 9.5v19M23 9.5v19M28 10v17" stroke="#4B5563" stroke-width="1.2"/><rect x="2" y="14" width="6" height="9" rx="1" fill="#6B7280" ${S1}/><rect x="37" y="16" width="9" height="5" fill="#D1D5DB" ${S1}/></svg>`,
+belt:`<svg viewBox="0 0 48 40" aria-hidden="true"><rect x="15" y="2" width="18" height="36" rx="9" fill="#2563EB" ${S1}/><path d="M20 9v22M28 9v22" stroke="#BFDBFE" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="9" r="2.2" fill="#DBEAFE" ${S1}/><circle cx="24" cy="31" r="2.2" fill="#DBEAFE" ${S1}/></svg>`,
+panel:`<svg viewBox="0 0 40 60" aria-hidden="true"><rect x="6" y="2" width="28" height="52" rx="2" fill="#F3EEE3" ${S1}/><rect x="9" y="5" width="22" height="46" rx="1" fill="#2563EB" ${S1}/><circle cx="20" cy="17" r="6" fill="#1E40AF" stroke="#DBEAFE" stroke-width="1.2"/><path d="M20 11v12M14 17h12M16 13l8 8M24 13l-8 8" stroke="#DBEAFE" stroke-width="1"/><circle cx="20" cy="17" r="1.6" fill="#DBEAFE"/><rect x="13" y="30" width="14" height="6" rx="1" fill="#F8FAFC" ${S1}/><circle cx="28" cy="42" r="1.5" fill="#E2E8F0"/><path d="M9 54v4M31 54v4" ${S1}/></svg>`,
+extruder:`<svg viewBox="0 0 40 72" aria-hidden="true"><path d="M5 2h30l-10 13h-10z" fill="#E2E8F0" ${S1}/><path d="M9 5h22" stroke="#94A3B8" stroke-width="1"/><rect x="16" y="15" width="8" height="4" fill="#CBD5E1" ${S1}/><rect x="9" y="19" width="22" height="48" rx="2" fill="#F3EEE3" ${S1}/><rect x="9" y="24" width="22" height="4" fill="#2563EB"/><rect x="9" y="60" width="22" height="3" fill="#2563EB"/><rect x="13" y="32" width="6" height="5" rx="0.5" fill="#FFFFFF" stroke="#334155" stroke-width="1"/><rect x="21" y="32" width="6" height="5" rx="0.5" fill="#FFFFFF" stroke="#334155" stroke-width="1"/><rect x="13" y="40" width="6" height="5" rx="0.5" fill="#FFFFFF" stroke="#334155" stroke-width="1"/><rect x="21" y="40" width="6" height="5" rx="0.5" fill="#FFFFFF" stroke="#334155" stroke-width="1"/><rect x="13" y="48" width="6" height="5" rx="0.5" fill="#FFFFFF" stroke="#334155" stroke-width="1"/><rect x="21" y="48" width="6" height="5" rx="0.5" fill="#FFFFFF" stroke="#334155" stroke-width="1"/><path d="M12 67v3M28 67v3" ${S1}/></svg>`,
+tank:`<svg viewBox="0 0 60 30" aria-hidden="true"><rect x="3" y="5" width="54" height="20" rx="2" fill="#E2E8F0" ${S1}/><path d="M5 18c6-2 10 2 16 0s10-2 16 0 10 2 16 0" fill="none" stroke="#38BDF8" stroke-width="1.6"/><path d="M4 10h52M4 13h52M4 16h52" stroke="#F8FAFC" stroke-width="1.2" stroke-dasharray="3 2"/></svg>`,
+dehumid:`<svg viewBox="0 0 48 36" aria-hidden="true"><circle cx="19" cy="17" r="13" fill="#CBD5E1" ${S1}/><circle cx="19" cy="17" r="5" fill="#94A3B8" ${S1}/><path d="M19 6v6M19 22v6M8 17h6M24 17h6" stroke="#475569" stroke-width="1.4"/><rect x="32" y="12" width="12" height="10" rx="1" fill="#9CA3AF" ${S1}/><path d="M10 33h30" ${S1}/><path d="M38 3c2 3 3 4 3 6a3 3 0 0 1-6 0c0-2 1-3 3-6z" fill="#7DD3FC" stroke="#0284C7" stroke-width="1"/></svg>`,
+pellet:`<svg viewBox="0 0 60 34" aria-hidden="true"><rect x="4" y="10" width="14" height="18" rx="1" fill="#2563EB" ${S1}/><rect x="18" y="6" width="24" height="22" rx="1" fill="#F3EEE3" ${S1}/><rect x="42" y="12" width="14" height="16" rx="1" fill="#2563EB" ${S1}/><circle cx="30" cy="17" r="6" fill="#CBD5E1" ${S1}/><circle cx="30" cy="17" r="2" fill="#475569"/><path d="M8 28v4M52 28v4" ${S1}/></svg>`,
+shaker:`<svg viewBox="0 0 40 46" aria-hidden="true"><rect x="4" y="3" width="32" height="14" rx="2" fill="#16A34A" ${S1}/><rect x="8" y="6" width="24" height="8" rx="1" fill="#E2E8F0" stroke="#64748B" stroke-width="1"/><path d="M12 7v6M16 7v6M20 7v6M24 7v6M28 7v6" stroke="#94A3B8" stroke-width="0.8"/><path d="M9 17l3 2-3 2 3 2-3 2M31 17l-3 2 3 2-3 2 3 2" fill="none" ${S1}/><path d="M6 27h28l-3 12H9z" fill="#DC2626" ${S1}/><path d="M8 31h24" stroke="#FCA5A5" stroke-width="1"/></svg>`,
+blow:`<svg viewBox="0 0 48 38" aria-hidden="true"><circle cx="22" cy="18" r="14" fill="#CBD5E1" ${S1}/><circle cx="22" cy="18" r="9" fill="#E5E7EB" stroke="#64748B" stroke-width="1.2"/><circle cx="22" cy="18" r="3" fill="#6B7280" ${S1}/><path d="M22 9v6M22 21v6M13 18h6M25 18h6M16 12l4 4M24 20l4 4M28 12l-4 4M20 20l-4 4" stroke="#475569" stroke-width="1.2"/><rect x="35" y="12" width="9" height="12" rx="1" fill="#9CA3AF" ${S1}/><path d="M8 35h32" ${S1}/><path d="M14 32v3M32 32v3" ${S1}/></svg>`,
+bin:`<svg viewBox="0 0 48 50" aria-hidden="true"><ellipse cx="24" cy="6" rx="15" ry="4" fill="#F1F5F9" ${S1}/><path d="M9 6v24h30V6" fill="#E2E8F0" ${S1}/><path d="M14 8v20M24 10v18M34 8v20" stroke="#CBD5E1" stroke-width="1.2"/><path d="M9 30l11 10h8l11-10z" fill="#CBD5E1" ${S1}/><rect x="21" y="40" width="6" height="4" fill="#94A3B8" ${S1}/><path d="M6 30v18M42 30v18M6 44h36" ${S1}/></svg>`,
+bag:`<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M17 2h14v5H17z" fill="#F8FAFC" ${S1}/><path d="M10 9c0-2 2-3 4-3h20c2 0 4 1 4 3l3 20c0 2-2 3-4 3H11c-2 0-4-1-4-3z" fill="#FFFFFF" ${S1}/><path d="M14 9l-2 20M34 9l2 20" stroke="#E2E8F0" stroke-width="1.2"/><rect x="4" y="32" width="40" height="5" rx="1" fill="#D6B98C" ${S1}/><path d="M12 32v5M24 32v5M36 32v5" stroke="#A8834F" stroke-width="1"/></svg>`
+};
+function mapIco(k){return MAPICON[k]?`<span class="mp-ico ico-${k}">${MAPICON[k]}</span>`:""}
 function mapBox(n,k,idx){const d=mapDef(k),s=mapStat(n,k),nm=esc(mapName(k)),sh=d.shape=="circle"?"circle":"";
- return`<button type="button" class="mp-b ${sh} s-${s.c}${k=="dehumid"&&mapDh(n)=="absent"?" mp-off":""}" onclick="mapEq(${n},'${k}')" aria-label="${n} 號機 ${nm}：${s.t}"><span class="nm">${nm}</span>${k=="motor"?`<b class="hp">${MAPHP[n]}HP</b>`:""}${d.sub?`<i class="msub">${esc(d.sub)}</i>`:""}${d.none?`<i class="mnone">無備品</i>`:""}</button>`}
-function mapRow(n,r){const es=MAPEQ.filter(e=>e.row==r);let cells=[];for(const e of es){const c=e.times||1;for(let i=1;i<=c;i++)cells.push(mapBox(n,e.k,e.times?i:0))}
+ return`<button type="button" class="mp-b ${sh} s-${s.c}${k=="dehumid"&&mapDh(n)=="absent"?" mp-off":""}" onclick="mapEq(${n},'${k}')" aria-label="${n} 號機 ${nm}：${s.t}">${k=="extruder"?`<i class="mhop">進料斗</i>`:""}${mapIco(k)}<span class="tx"><span class="nm">${nm}</span>${k=="motor"?`<b class="hp">${MAPHP[n]}HP</b>`:""}${d.sub?`<i class="msub">${esc(d.sub)}</i>`:""}${d.none?`<i class="mnone">無備品</i>`:""}</span></button>`}
+function mapRow(n,r){if(r=="r8")return"";if(r=="r7")return`<div class="mp-r r7 mp-combo"><div class="mp-grp">`+mapBox(n,"bin")+mapBox(n,"bag")+`</div></div>`;const es=MAPEQ.filter(e=>e.row==r);let cells=[];for(const e of es){const c=e.times||1;for(let i=1;i<=c;i++)cells.push(mapBox(n,e.k,e.times?i:0))}
  return`<div class="mp-r ${cells.length>1?"pair":""} ${r}">`+cells.join("")+`</div>`}
 function mapPage(){const none=!(S.items||[]).length;const store=S.items.filter(i=>(i.floor||0)>0),sp=mapSpare();
  let o=`<div class="seg" style="margin-bottom:8px">${machSeg()}</div>`;
