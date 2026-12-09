@@ -121,7 +121,7 @@ label{font-size:12px;color:var(--mu)}
 
 /* 現場配置圖 */
 .mp-note{font-size:12px;color:var(--mu);margin:6px 0}
-.mp-store{display:flex;align-items:center;gap:8px;width:100%;max-width:300px;text-align:left;border:2px dashed #94A3B8;border-radius:10px;padding:10px 12px;margin:6px 0 10px;background:#F1F5F9;font-weight:700;color:#1E293B}
+.mp-store{display:flex;align-items:center;gap:8px;width:100%;max-width:300px;text-align:left;border:2px dashed #94A3B8;border-radius:10px;padding:10px 12px;margin:6px 0 10px auto;background:#F1F5F9;font-weight:700;color:#1E293B}
 .mp-store small{font-weight:400;color:#475569;font-size:12px}
 .mp-dir{font-size:12px;color:var(--mu);text-align:center;margin:2px 0}
 .mp-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -412,7 +412,7 @@ function mapPage(){const none=!(S.items||[]).length;const store=S.items.filter(i
  const stN=store.reduce((a,i)=>a+i.floor,0);
  o+=`<button type="button" class="mp-store s-${store.length||sp.length?"ok":"none"}" onclick="mapStore()"><span class="mp-store-t">📦 現場倉儲</span><small>${store.length?"現場 "+store.length+" 項・共 "+stN+" 件":"現場：無紀錄"}${sp.length?"<br>備用機："+sp.map(i=>esc(label(i))+"（倉 "+i.qty+"）").join("、"):""}<br>吹料鼓風機：${mapBlowItems().length?"備用 "+mapBlowItems().map(i=>esc(label(i))+"（倉 "+i.qty+"）").join("、"):"備用 1 台（清單尚無品項）"}</small></button>`;
  o+=`<div class="mp-dir">↓ 產線方向（由前到後，示意圖，非實際比例）</div><div class="mp-grid">`;
- for(let n=1;n<=6;n++){const ln=mapLine(n);o+=`<div class="mp-col"><button type="button" class="mp-h s-${ln.c}" onclick="mapMach(${n})">${n} 號機<small>${ln.t}</small></button>`+MAPROWS.map(r=>mapRow(n,r)).join("")+`</div>`}
+ for(let n=6;n>=1;n--){const ln=mapLine(n);o+=`<div class="mp-col"><button type="button" class="mp-h s-${ln.c}" onclick="mapMach(${n})">${n} 號機<small>${ln.t}</small></button>`+MAPROWS.map(r=>mapRow(n,r)).join("")+`</div>`}
  o+=`</div><div class="mp-leg"><span><i class="s-ok"></i>正常</span><span><i class="s-low"></i>庫存低</span><span><i class="s-zero"></i>安裝中 0</span><span><i class="s-none"></i>無紀錄／無備品／無同規格備品</span><span><i class="s-none" style="border-style:dashed"></i>吸濕鼓風機沒有安裝（虛線）</span><span><i class="s-fix"></i>吸濕鼓風機拆下待修</span></div>`;
  o+=`<div class="mp-note">1～6 號機＝押出 1～6 號機。主馬達：1～5 號機 75HP、6 號機 50HP；倉庫 60HP 主馬達為備用機。吸濕鼓風機位在水槽靠近切粒機那端的前下方；吸濕鼓風機共 5 台：6 號機沒有安裝，5 號機故障拆下待修；點該格可切換配置圖狀態（只改顯示，不動紀錄與庫存）。吹料鼓風機共 7 台：1～6 號機各 1 台，另 1 台備用（見現場倉儲）。感測溫度線一端在押出機螺桿外殼、正負極那端在電控盤，兩邊都看得到。</div>`;
  return o}
