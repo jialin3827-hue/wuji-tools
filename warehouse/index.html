@@ -146,6 +146,16 @@ label{font-size:12px;color:var(--mu)}
 .mp-pk{display:flex;align-items:flex-start;gap:8px;padding:8px 4px;border-bottom:1px solid var(--ln);font-size:14px;color:var(--tx)}
 .mp-pk input{width:auto;margin:3px 0 0;box-shadow:none;flex:0 0 auto}
 @media(min-width:600px){.mp-b .nm{writing-mode:horizontal-tb;letter-spacing:0;text-align:center}.mp-b{min-height:48px}.mp-b.long{min-height:72px}.mp-h{font-size:14px}.mp-b.circle{width:64px}.mp-b.circle .nm{font-size:13px}.mp-col{padding:0 6px 8px}}
+
+.mp-r{display:flex;gap:3px;width:100%;align-items:stretch}
+.mp-r>*{flex:1;min-width:0}
+.mp-r.r3b{justify-content:flex-end;margin-top:-2px}
+.mp-r.r3b .mp-b{flex:0 0 70%}
+.mp-b .nm small{font-size:9px;vertical-align:super}
+.msub,.mnone{font-style:normal;font-size:8px;font-weight:600;line-height:1.2;text-align:center;color:#475569}
+.mnone{color:#64748B;background:#E2E8F0;border-radius:3px;padding:0 2px}
+.mp-r .circle{aspect-ratio:auto;min-height:52px;border-radius:50%}
+@media(max-width:599px){.mp-b{min-height:62px;font-size:11px}.mp-b .nm{writing-mode:vertical-rl}.msub{writing-mode:vertical-rl}.mp-r.pair .mp-b .nm{letter-spacing:0}}
 </style></head><body>
 <header><span class="logo">📦 花壇備品倉儲</span><span class="sp"></span><button class="pill" id="lockBtn" onclick="logout()">登出</button></header>
 <div id="lg" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px"><form id="lf" style="width:100%;max-width:360px" autocomplete="on"><div class="logo" style="font-size:24px;text-align:center">📦 花壇備品倉儲</div><div class="lk" style="text-align:center;margin:6px 0 18px">僅限授權人員登入</div><label for="lu">帳號</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" autofocus><label for="lp">密碼</label><input id="lp" name="password" type="password" autocomplete="current-password" inputmode="numeric" lang="en"><button class="btn ac" id="lb" type="submit">登入</button><div class="lk" style="text-align:center;margin-top:12px">內部備品管理，非正式 ERP・前端簡易登入，非企業級資安<br>電腦請用英文／數字鍵盤輸入密碼</div></form></div>
@@ -329,43 +339,77 @@ function machNeed(c){return c=="切粒機"||c=="押出機"}
 function machSkip(s){const t=String(s||"").trim();return!t||t=="N/A"||t=="n/a"||t=="不指定"}
 function machSame(a,b){return!!String(a||"").trim()&&machKey(a)===machKey(b)}
 function machSort(a,b){const ka=machKey(a),kb=machKey(b),rank=s=>s.startsWith("切粒")?0:s.startsWith("押出")?1:2;if(rank(ka)!=rank(kb))return rank(ka)-rank(kb);const id=s=>{const m=s.match(/^(?:切粒|押出)(.+)號機$/);return m?m[1]:s},ia=id(ka),ib=id(kb),na=parseInt(ia,10),nb=parseInt(ib,10);if(String(na)===ia&&String(nb)===ib)return na-nb;return ia.localeCompare(ib,"zh-Hant",{numeric:true})||ka.localeCompare(kb,"zh-Hant")}
-const MAPEQ=[{k:"strip",name:"拉鋼片",sure:1,shape:"long"},{k:"circ",name:"圓圈",sure:0,shape:"circle",hint:"長條框旁的小圓圈，字看不清楚，可能是馬達或皮帶"},{k:"panel",name:"電控盤",sure:1,shape:"box"},{k:"induct",name:"感應熔接機",sure:0,shape:"box"},{k:"cutter",name:"切斷機",sure:1,shape:"box"},{k:"leveler",name:"整平機",sure:0,shape:"box"},{k:"cart",name:"台車",sure:1,shape:"box"},{k:"uncoil",name:"開捲機",sure:0,shape:"box"},{k:"motor",name:"馬達",sure:1,shape:"circle"},{k:"belt",name:"皮帶",sure:1,shape:"circle"}];
+const MAPEQ=[
+ {k:"motor",name:"主馬達",row:"r1",shape:"circle"},
+ {k:"belt",name:"皮帶",row:"r1",shape:"circle"},
+ {k:"extruder",name:"押出機",row:"r2",sub:"內：加熱片"},
+ {k:"panel",name:"220V 電控盤",row:"r2",sub:"內：變頻器、控制電器"},
+ {k:"tank",name:"水槽",row:"r3",none:1},
+ {k:"dehumid",name:"吸濕鼓風機",row:"r3b",note:"位在水槽靠近切粒機那端的前下方"},
+ {k:"pellet",name:"切粒機",row:"r4"},
+ {k:"shaker",name:"震動篩選台",row:"r5",times:2},
+ {k:"blow",name:"吹料鼓風機",row:"r6"},
+ {k:"bin",name:"成品儲存桶",row:"r7",none:1},
+ {k:"bag",name:"太空袋秤重包裝",row:"r8",none:1,note:"成品儲存桶之後，裝太空袋秤重包裝"}];
+const MAPROWS=["r1","r2","r3","r3b","r4","r5","r6","r7","r8"];
 const MAPHP={1:75,2:75,3:75,4:75,5:75,6:50};
-const MAPAUTO={"主馬達":"motor","皮帶":"belt","電磁開關":"panel","斷路器":"panel","FUSE":"panel","溫度控制面板":"panel","變頻器":"panel","可程式定時器":"panel","抽屜開關":"panel"};
 const mapL=()=>(S.layout=S.layout&&S.layout.equip?S.layout:{equip:{},link:{}});
 const mapDef=k=>MAPEQ.find(e=>e.k==k);
 const mapName=k=>(mapL().equip[k]||{}).name||mapDef(k).name;
-const mapPend=k=>!mapDef(k).sure&&!(mapL().equip[k]||{}).ok;
 const mapKey=n=>"押出"+n+"號機";
-function mapEqOf(it){const L=mapL().link||{};if(L[it.id]!==undefined)return L[it.id]=="-"?"":L[it.id];return it.category=="押出機"?(MAPAUTO[it.name]||""):""}
+const mapHP=it=>{const m=String((it&&it.spec)||"").match(/(\d+)\s*HP/i);return m?+m[1]:0};
+const mapIsMotor=it=>it.category=="押出機"&&it.name=="主馬達";
+function mapAutoEq(it){if(it.category=="切粒機")return"pellet";if(it.category!="押出機")return"";const nm=it.name||"";
+ if(nm=="主馬達")return mapHP(it)==60?"spare":"motor";
+ if(nm=="皮帶")return"belt";
+ if(/電熱片|加熱片/.test(nm))return"extruder";
+ if(/變頻器|電磁開關|斷路器|FUSE|溫度控制|定時器|抽屜開關|感測溫度/.test(nm))return"panel";
+ if(/震動/.test(nm))return"shaker";
+ if(/吸濕/.test(nm))return"dehumid";
+ if(/吹料/.test(nm))return"blow";
+ return""}
+function mapEqOf(it){const L=mapL().link||{};if(L[it.id]!==undefined){const v=L[it.id];if(v=="-")return"";if(mapDef(v))return v}return mapAutoEq(it)}
+const mapSpare=()=>S.items.filter(i=>mapEqOf(i)=="spare");
+function mapItems(n,k){let its=S.items.filter(i=>mapEqOf(i)==k);if(k=="motor"&&n){const hp=MAPHP[n];its=its.filter(i=>mapHP(i)==hp||!mapHP(i))}return its}
 const mapLots=n=>liveInstalls().filter(e=>machKey(e.machine)===mapKey(n));
-function mapStat(n,k){const items=S.items.filter(i=>mapEqOf(i)==k);if(!items.length)return{c:"none",t:"無紀錄"};const lots=mapLots(n).filter(e=>{const it=find(e.id);return it&&mapEqOf(it)==k});if(!lots.length)return{c:"zero",t:"安裝中 0"};return lots.some(e=>LOWI(find(e.id)))?{c:"low",t:"庫存低"}:{c:"ok",t:"正常"}}
+function mapStat(n,k){const d=mapDef(k);if(d.none)return{c:"none",t:"無備品"};const items=mapItems(n,k);
+ if(!items.length)return k=="motor"?{c:"none",t:"無同規格備品"}:{c:"none",t:"無紀錄"};
+ const ids=new Set(items.map(i=>i.id)),lots=mapLots(n).filter(e=>ids.has(e.id));
+ if(!lots.length)return{c:"zero",t:"安裝中 0"};
+ return lots.some(e=>LOWI(find(e.id)))?{c:"low",t:"庫存低"}:{c:"ok",t:"正常"}}
 function mapLine(n){const lots=mapLots(n),cnt=lots.reduce((a,e)=>a+e.n,0);if(!lots.length)return{c:"zero",t:"裝 0",cnt};return{c:lots.some(e=>{const it=find(e.id);return it&&LOWI(it)})?"low":"ok",t:"裝 "+cnt,cnt}}
 function machSeg(){return[["mach","依機台"],["item","依備品"],["map","🗺 配置圖"]].map(([k0,v])=>`<button class="pill ${mview==k0?"on":""}" onclick="mview='${k0}';render()">${v}</button>`).join("")}
 function mapHomeRow(){return`<div class="row" onclick="tab='mach';mview='map';render()"><div class="t"><b>🗺 現場配置圖</b><div class="s">1～6 號機設備位置、安裝中備品與庫存 ›</div></div><div class="q">›</div></div>`}
-function mapBox(n,k){const d=mapDef(k),s=mapStat(n,k),pd=mapPend(k),nm=esc(mapName(k));return`<button type="button" class="mp-b ${d.shape} s-${s.c}${pd?" pd":""}" onclick="mapEq(${n},'${k}')" aria-label="${n} 號機 ${nm}${pd?"（待確認）":""}：${s.t}"><span class="nm">${nm}</span>${k=="motor"?`<b class="hp">${MAPHP[n]}HP</b>`:""}${pd?`<i class="pdt">待確認</i>`:""}</button>`}
-function mapPage(){const none=!(S.items||[]).length;const store=S.items.filter(i=>(i.floor||0)>0),stN=store.reduce((a,i)=>a+i.floor,0);
+function mapBox(n,k,idx){const d=mapDef(k),s=mapStat(n,k),nm=esc(mapName(k)),sh=d.shape=="circle"?"circle":"";
+ return`<button type="button" class="mp-b ${sh} s-${s.c}" onclick="mapEq(${n},'${k}')" aria-label="${n} 號機 ${nm}：${s.t}"><span class="nm">${nm}</span>${k=="motor"?`<b class="hp">${MAPHP[n]}HP</b>`:""}${d.sub?`<i class="msub">${esc(d.sub)}</i>`:""}${d.none?`<i class="mnone">無備品</i>`:""}</button>`}
+function mapRow(n,r){const es=MAPEQ.filter(e=>e.row==r);let cells=[];for(const e of es){const c=e.times||1;for(let i=1;i<=c;i++)cells.push(mapBox(n,e.k,e.times?i:0))}
+ return`<div class="mp-r ${cells.length>1?"pair":""} ${r}">`+cells.join("")+`</div>`}
+function mapPage(){const none=!(S.items||[]).length;const store=S.items.filter(i=>(i.floor||0)>0),sp=mapSpare();
  let o=`<div class="seg" style="margin-bottom:8px">${machSeg()}</div>`;
  if(none)return o+`<div class="lk">尚無倉儲資料可顯示（無紀錄）。</div>`+(window.WHC&&WHC.on?`<button class="btn ac" onclick="WHC.pull(true);toast('重新讀取雲端資料…')">重新讀取雲端資料</button>`:"");
- o+=`<button type="button" class="mp-store s-${store.length?"ok":"none"}" onclick="mapStore()">📦 現場倉儲<small>${store.length?store.length+" 項・共 "+stN+" 件":"無紀錄"}</small></button>`;
- o+=`<div class="mp-dir">↓ 產線方向（示意圖，依手繪圖順序排列，非實際比例）</div><div class="mp-grid">`;
- for(let n=1;n<=6;n++){const ln=mapLine(n);o+=`<div class="mp-col"><button type="button" class="mp-h s-${ln.c}" onclick="mapMach(${n})">${n} 號機<small>${ln.t}</small></button>`+MAPEQ.map(e=>mapBox(n,e.k)).join("")+`</div>`}
- o+=`</div><div class="mp-leg"><span><i class="s-ok"></i>正常</span><span><i class="s-low"></i>庫存低</span><span><i class="s-zero"></i>安裝中 0</span><span><i class="s-none"></i>無紀錄／未關聯品項</span><span><i style="border-style:dashed;background:#fff"></i>虛線＝名稱待確認</span></div>`;
- const pend=MAPEQ.filter(e=>mapPend(e.k)).map(e=>mapName(e.k));
- o+=`<div class="mp-note">馬力：1～5 號機 75HP、6 號機 50HP（依現場口述）。${pend.length?"待確認名稱："+pend.map(esc).join("、")+"（點設備可修改）。":""}手繪圖 5、6 號機端另有幾個方框，內容尚未辨識，未畫入。</div>`;
+ const stN=store.reduce((a,i)=>a+i.floor,0);
+ o+=`<button type="button" class="mp-store s-${store.length||sp.length?"ok":"none"}" onclick="mapStore()">📦 現場倉儲<small>${store.length?"現場 "+store.length+" 項・共 "+stN+" 件":"現場：無紀錄"}${sp.length?"<br>備用機："+sp.map(i=>esc(label(i))+"（倉 "+i.qty+"）").join("、"):""}</small></button>`;
+ o+=`<div class="mp-dir">↓ 產線方向（由前到後，示意圖，非實際比例）</div><div class="mp-grid">`;
+ for(let n=1;n<=6;n++){const ln=mapLine(n);o+=`<div class="mp-col"><button type="button" class="mp-h s-${ln.c}" onclick="mapMach(${n})">${n} 號機<small>${ln.t}</small></button>`+MAPROWS.map(r=>mapRow(n,r)).join("")+`</div>`}
+ o+=`</div><div class="mp-leg"><span><i class="s-ok"></i>正常</span><span><i class="s-low"></i>庫存低</span><span><i class="s-zero"></i>安裝中 0</span><span><i class="s-none"></i>無紀錄／無備品／無同規格備品</span></div>`;
+ o+=`<div class="mp-note">1～6 號機＝押出 1～6 號機。主馬達：1～5 號機 75HP、6 號機 50HP；倉庫 60HP 主馬達為備用機。吸濕鼓風機位在水槽靠近切粒機那端的前下方。</div>`;
  return o}
 function mapItemRow(it,extra){const low=LOWI(it);return`<div class="row${low?" st-rep":""}" onclick="detail('${it.id}')"><div class="t"><b>${esc(label(it))}</b><div class="s">${it.id}・倉 ${it.qty}・現場 ${it.floor||0}・待修 ${it.pend||0}・送修 ${it.rep||0}・裝 ${instSum(it.id)}${low?"・⚠️庫存低（最低 "+it.safety+"）":""}${extra||""}</div></div><div class="q ${low?"low":""}">${TOT(it)}</div></div>`}
-function mapEq(n,k){window._mpn=n;const d=mapDef(k),nm=esc(mapName(k)),s=mapStat(n,k),items=S.items.filter(i=>mapEqOf(i)==k),lots=mapLots(n).filter(e=>{const it=find(e.id);return it&&mapEqOf(it)==k});const edit=unlocked();
- const inst=lots.length?lots.map(e=>{const it=find(e.id);return mapItemRow(it,"・此機 ×"+e.n+"・自 "+esc(e.date||"—")+"起")}).join(""):`<div class="lk">${items.length?"此機目前沒有這類備品的安裝中紀錄（安裝中 0）。":"無紀錄（尚未關聯任何品項）。"}</div>`;
+function mapEq(n,k){window._mpn=n;const d=mapDef(k),nm=esc(mapName(k)),s=mapStat(n,k),items=mapItems(n,k),ids=new Set(items.map(i=>i.id)),lots=mapLots(n).filter(e=>ids.has(e.id)),edit=unlocked();
+ if(d.none){openM(`<h3>${n} 號機・${nm}</h3><div class="lk"><b>無備品</b>（此設備沒有倉儲備品）。${d.note?"<br>"+esc(d.note):""}</div><button class="btn" onclick="closeM()">關閉</button>`);return}
+ const inst=lots.length?lots.map(e=>{const it=find(e.id);return mapItemRow(it,"・此機 ×"+e.n+"・自 "+esc(e.date||"—")+"起")}).join(""):`<div class="lk">${items.length?"此機目前沒有這類備品的安裝中紀錄（安裝中 0）。":(k=="motor"?"無同規格備品（倉庫沒有 "+MAPHP[n]+"HP 主馬達）。":"無紀錄（尚未關聯任何品項）。")}</div>`;
  const rest=items.filter(i=>!lots.some(e=>e.id==i.id));
- openM(`<h3>${n} 號機・${nm}</h3><div class="lk">狀態：<b>${s.t}</b>${mapPend(k)?"・<span style='color:#B45309'>名稱待確認</span>":""}${k=="motor"?"・馬力 "+MAPHP[n]+"HP":""}${d.hint?"<br>"+esc(d.hint):""}</div><h3>此機安裝中的備品</h3>${inst}<details style="margin-top:8px" ${rest.length&&rest.length<=8?"open":""}><summary>倉庫對應庫存（其他關聯品項 ${rest.length} 項）</summary>${rest.map(i=>mapItemRow(i)).join("")||`<div class="lk">無紀錄</div>`}</details>`+(edit?`<h3>設定</h3><label>設備名稱</label><input id=mpn value="${esc(mapName(k))}"><button class="btn ac" onclick="mapSaveName('${k}')">${mapPend(k)?"確認這個名稱":"儲存名稱"}</button><button class="btn" onclick="mapPick('${k}')">調整關聯品項（${items.length}）</button>`:"")+`<button class="btn" onclick="closeM()">關閉</button>`)}
-function mapSaveName(k){if(!unlocked())return need();const v=(mpn.value||"").trim();if(!v)return toast("請填設備名稱");const L=mapL();L.equip[k]={name:v,ok:1};save();closeM();toast("已儲存設備名稱");render()}
-function mapPick(k){if(!unlocked())return need();const its=S.items.filter(i=>i.category=="押出機");openM(`<h3>關聯品項：${esc(mapName(k))}</h3><div class="lk">勾選屬於這個設備的備品（所有 1～6 號機共用）。</div><input id=mpq placeholder="🔍 搜尋名稱、規格" oninput="mapPickFilter()"><div id=mpl>${its.map(i=>{const cur=mapEqOf(i),other=cur&&cur!=k?"（目前：「"+esc(mapName(cur))+"」）":"";return`<label class="mp-pk" data-s="${esc((i.id+" "+label(i)).toLowerCase())}"><input type=checkbox value="${i.id}" ${cur==k?"checked":""}><span>${esc(label(i))}<br><span class="s" style="font-size:12px;color:var(--mu)">${i.id}${other}</span></span></label>`}).join("")}</div><button class="btn ac" onclick="mapPickSave('${k}')">儲存關聯</button><button class="btn" onclick="mapEq(window._mpn||1,'${k}')">返回</button>`)}
+ const hpNote=k=="motor"?"・此機馬達 "+MAPHP[n]+"HP"+(n==6?"（倉庫 60HP 為備用機，見現場倉儲）":""):"";
+ openM(`<h3>${n} 號機・${nm}</h3><div class="lk">狀態：<b>${s.t}</b>${hpNote}${d.sub?"・"+esc(d.sub):""}${d.note?"<br>"+esc(d.note):""}</div><h3>此機安裝中的備品</h3>${inst}<details style="margin-top:8px" ${rest.length&&rest.length<=8?"open":""}><summary>倉庫對應庫存（關聯品項 ${rest.length} 項）</summary>${rest.map(i=>mapItemRow(i)).join("")||`<div class="lk">${k=="motor"?"無同規格備品":"無紀錄"}</div>`}</details>`+(edit?`<h3>設定</h3><label>設備名稱</label><input id=mpn value="${esc(mapName(k))}"><button class="btn ac" onclick="mapSaveName('${k}')">儲存名稱</button><button class="btn" onclick="mapPick('${k}')">調整關聯品項（${items.length}）</button>`:"")+`<button class="btn" onclick="closeM()">關閉</button>`)}
+function mapSaveName(k){if(!unlocked())return need();const v=(mpn.value||"").trim();if(!v)return toast("請填設備名稱");const L=mapL();L.equip[k]={name:v};save();closeM();toast("已儲存設備名稱");render()}
+function mapPick(k){if(!unlocked())return need();const its=S.items.filter(i=>i.category=="押出機"||i.category=="切粒機");openM(`<h3>關聯品項：${esc(mapName(k))}</h3><div class="lk">勾選屬於這個設備的備品（所有 1～6 號機共用${k=="motor"?"；主馬達另依規格 HP 對應各機":""}）。</div><input id=mpq placeholder="🔍 搜尋名稱、規格" oninput="mapPickFilter()"><div id=mpl>${its.map(i=>{const cur=mapEqOf(i),other=cur&&cur!=k?"（目前：「"+(cur=="spare"?"備用機":esc(mapName(cur)))+"」）":"";return`<label class="mp-pk" data-s="${esc((i.id+" "+label(i)).toLowerCase())}"><input type=checkbox value="${i.id}" ${cur==k?"checked":""}><span>${esc(label(i))}<br><span class="s" style="font-size:12px;color:var(--mu)">${i.id}・${CATN[i.category]||""}${other}</span></span></label>`}).join("")}</div><button class="btn ac" onclick="mapPickSave('${k}')">儲存關聯</button><button class="btn" onclick="mapEq(window._mpn||1,'${k}')">返回</button>`)}
 function mapPickFilter(){const q=(mpq.value||"").trim().toLowerCase();document.querySelectorAll("#mpl .mp-pk").forEach(e=>e.style.display=!q||e.dataset.s.includes(q)?"":"none")}
 function mapPickSave(k){if(!unlocked())return need();const L=mapL();let ch=0;document.querySelectorAll("#mpl input[type=checkbox]").forEach(c=>{const it=find(c.value);if(!it)return;const cur=mapEqOf(it);if(c.checked&&cur!=k){L.link[it.id]=k;ch++}else if(!c.checked&&cur==k){L.link[it.id]="-";ch++}});if(ch)save();closeM();toast(ch?"已更新 "+ch+" 項關聯":"沒有變更");render()}
-function mapMach(n){const lots=mapLots(n);const by={};lots.forEach(e=>{const it=find(e.id),k=it?mapEqOf(it):"";(by[k||"-"]=by[k||"-"]||[]).push(e)});const keys=[...MAPEQ.map(e=>e.k),"-"].filter(k=>by[k]);
- openM(`<h3>${n} 號機（押出）</h3><div class="lk">馬達 ${MAPHP[n]}HP・安裝中 ${lots.reduce((a,e)=>a+e.n,0)} 件</div>`+(keys.length?keys.map(k=>`<h3>${k=="-"?"未歸類設備":esc(mapName(k))}</h3>`+by[k].map(e=>{const it=find(e.id);return it?mapItemRow(it,"・此機 ×"+e.n+"・自 "+esc(e.date||"—")+"起"):`<div class="row"><div class="t"><b>${esc(e.label)}</b><div class="s">×${e.n}・品項已不存在</div></div></div>`}).join("")).join(""):`<div class="lk">無紀錄（此機尚無安裝中的備品）。</div>`)+(lots.length?`<button class="btn" onclick="goMach(${JSON.stringify(lots[0].machine).replace(/"/g,"&quot;")})">到機台分頁看詳細</button>`:"")+`<button class="btn" onclick="closeM()">關閉</button>`)}
-function mapStore(){const its=S.items.filter(i=>(i.floor||0)>0);openM(`<h3>📦 現場倉儲</h3><div class="lk">現場數量大於 0 的品項（資料來自進出紀錄的「現場庫存」）。</div>`+(its.length?its.map(i=>mapItemRow(i,"・現場 ×"+i.floor)).join(""):`<div class="lk">無紀錄</div>`)+`<button class="btn" onclick="closeM()">關閉</button>`)}
+function mapMach(n){const lots=mapLots(n);const by={};lots.forEach(e=>{const it=find(e.id);let k=it?mapEqOf(it):"";if(k&&!mapDef(k))k="";(by[k||"-"]=by[k||"-"]||[]).push(e)});const keys=[...MAPEQ.map(e=>e.k),"-"].filter(k=>by[k]);
+ openM(`<h3>${n} 號機（押出）</h3><div class="lk">主馬達 ${MAPHP[n]}HP・安裝中 ${lots.reduce((a,e)=>a+e.n,0)} 件</div>`+(keys.length?keys.map(k=>`<h3>${k=="-"?"未歸類設備":esc(mapName(k))}</h3>`+by[k].map(e=>{const it=find(e.id);return it?mapItemRow(it,"・此機 ×"+e.n+"・自 "+esc(e.date||"—")+"起"):`<div class="row"><div class="t"><b>${esc(e.label)}</b><div class="s">×${e.n}・品項已不存在</div></div></div>`}).join("")).join(""):`<div class="lk">無紀錄（此機尚無安裝中的備品）。</div>`)+(lots.length?`<button class="btn" onclick="goMach(${JSON.stringify(lots[0].machine).replace(/"/g,"&quot;")})">到機台分頁看詳細</button>`:"")+`<button class="btn" onclick="closeM()">關閉</button>`)}
+function mapStore(){const its=S.items.filter(i=>(i.floor||0)>0),sp=mapSpare();
+ openM(`<h3>📦 現場倉儲</h3><h3>備用機</h3>`+(sp.length?sp.map(i=>mapItemRow(i,"・備用機")).join(""):`<div class="lk">無紀錄（倉庫沒有標為備用機的主馬達）</div>`)+`<h3>現場數量</h3><div class="lk">現場數量大於 0 的品項（資料來自進出紀錄的「現場庫存」）。</div>`+(its.length?its.map(i=>mapItemRow(i,"・現場 ×"+i.floor)).join(""):`<div class="lk">無紀錄</div>`)+`<button class="btn" onclick="closeM()">關閉</button>`)}
+
 function machNames(cat){const raw=[...ALLM(),...(S.machList||[])];(S.log||[]).forEach(l=>{if(l.machine)raw.push(l.machine)});(S.hist||[]).forEach(x=>{if(x.machine)raw.push(x.machine)});const groups=new Map();for(const s of raw){if(machSkip(s))continue;const k=machKey(s);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(String(s).trim())}const liveCount=new Map();try{(typeof liveInstalls=="function"?liveInstalls():[]).forEach(e=>{if(machSkip(e.machine))return;const k=machKey(e.machine);if(!liveCount.has(k))liveCount.set(k,[]);liveCount.get(k).push(e.machine)})}catch(ex){}const freq=arr=>{const m=new Map();arr.forEach(x=>m.set(x,(m.get(x)||0)+1));return[...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"zh-Hant"))[0][0]};const names=[];for(const[k,arr] of groups){const live=liveCount.get(k);const listed=(S.machList||[]).map(x=>String(x).trim()).filter(x=>!machSkip(x)&&machKey(x)===k);names.push(live&&live.length?freq(live):listed.length?listed[0]:freq(arr))}names.sort(machSort);return cat&&machNeed(cat)?names.filter(n=>{const c=machCatOf(n);return!c||c===cat}):names}
 function machSel(id,val,allowNew,empty,cat){const v=val||"",names=machNames(cat),ph=empty||"請選擇機台",hit=names.find(x=>machSame(x,v)),extra=v&&!machSkip(v)&&!hit?`<option selected>${esc(v)}</option>`:"";return `<select id="${id}"${allowNew?` onchange="machSelChg('${id}')"`:""}><option value="">${ph}</option>${names.map(x=>`<option ${hit&&machSame(x,hit)?"selected":""}>${esc(x)}</option>`).join("")}${extra}${allowNew?`<option value="__new">＋ 新增機台…</option>`:""}</select><div id="${id}_new" style="display:none;border:1px dashed var(--ac);border-radius:10px;padding:10px;margin:4px 0 10px"><label>新機台名稱 *</label><input id="${id}_name" placeholder="例：切粒 G 號機、押出 7 號機"></div>`}
 function machSelChg(id){const s=document.getElementById(id),b=document.getElementById(id+"_new");if(b)b.style.display=s&&s.value=="__new"?"":"none"}
