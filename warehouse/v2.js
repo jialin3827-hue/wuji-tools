@@ -150,6 +150,41 @@ const THI={
  scrap:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
  set:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>'};
 const thsvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${THI[k]||""}</svg>`;
+// ===== 2026-12-11 首頁統計卡點擊查看品項（唯讀清單，沿用既有品項列與品項詳情） =====
+let _stFrom=null;
+function stRow(it,extra){const u=it.unit||"個";const low=TOT(it)<=it.safety;
+ return `<div class="row stit${it.rep?" st-rep":it.pend?" st-pend":TOT(it)<=0?" st-out":low?" st-low":" st-ok"}" onclick="detail('${esc(it.id)}')" role="button"><div class="t"><b>${esc(label(it))} ${it.pend?badgePend():""}${it.rep?badgeRep(oldestRepDate(it.id)):""}${instSum(it.id)?badgeInst():""}</b><div class="s">${esc(it.id)}・${esc(CATN[it.category]||it.category)}${it.location?"・📍"+esc(it.location):""}</div>${extra||""}<div class="stq"><span>倉 <b>${it.qty||0}</b></span><span>場 <b>${it.floor||0}</b></span><span>裝 <b>${instSum(it.id)}</b></span><span>待 <b>${it.pend||0}</b></span><span>修 <b>${it.rep||0}</b></span></div></div><div class="q ${low?"low":""}">${TOT(it)}<span class="s"> ${esc(u)}</span></div></div>`}
+function stRepRows(){const ors=openRsend();const u=id=>(find(id)&&find(id).unit)||"個";
+ const noOrder=i=>stRow(i,`<div class="s">送修中 ${i.rep} ${esc(i.unit||"個")}・無送修單明細</div>`);
+ if(ors.length){const seen=new Set(ors.map(e=>e.id));const rest=S.items.filter(i=>(i.rep||0)>0&&!seen.has(i.id));
+  return ors.map(e=>`<div class="row stit st-rep" onclick="detail('${esc(e.id)}')" role="button"><div class="t"><b>${esc(e.label)} ${badgeRep(e.date)}</b><div class="s">${e.left===e.n?`${e.left} ${esc(u(e.id))}在外送修`:`還有 ${e.left} ${esc(u(e.id))}在外送修（共送 ${e.n} ${esc(u(e.id))}）`}・📅 ${esc(e.date||"日期未填")}${e.vendor?"・廠商："+esc(e.vendor):"・廠商未指定"}${e.machine?"・機台："+esc(e.machine):""}</div></div></div>`).join("")+rest.map(noOrder).join("")}
+ return S.items.filter(i=>(i.rep||0)>0).map(noOrder).join("")}
+V2.statList=k=>{if(!me())return;_stFrom=k;
+ const sum=f=>S.items.reduce((a,i)=>a+(+f(i)||0),0);
+ const head=(t,sub)=>`<div class="sthd"><h3>${t}</h3><button class="pill" type="button" onclick="V2.statClose()">✕ 關閉</button></div><div class="stsum">${sub}</div>`;
+ const empty=t=>`<div class="stempty">${t}</div>`;
+ let h="";
+ if(k=="all"){h=head(`📦 全部品項（${S.items.length} 項）`,"點品項可看詳情")+([...S.items].sort((a,b)=>String(a.id).localeCompare(String(b.id))).map(i=>stRow(i)).join("")||empty("目前沒有品項"))}
+ else if(k=="total"){const its=[...S.items].sort((a,b)=>TOT(b)-TOT(a)||String(a.id).localeCompare(String(b.id)));
+  h=head(`📊 總庫存（${sum(i=>TOT(i))} 件・${S.items.length} 項）`,`倉 ${sum(i=>i.qty)}・場 ${sum(i=>i.floor)}・裝 ${sum(i=>instSum(i.id))}・待 ${sum(i=>i.pend)}・修 ${sum(i=>i.rep)}`)+(its.map(i=>stRow(i)).join("")||empty("目前沒有品項"))}
+ else if(k=="low"){h=head("🛒 低庫存（0 項）","總庫存已達或低於最低庫存的品項")+empty("✅ 目前沒有低庫存的品項")}
+ else if(k=="pend"){const its=S.items.filter(i=>(i.pend||0)>0);
+  h=head(`⏳ 待修（${sum(i=>i.pend)} 件・${its.length} 項）`,"已拆下、等待送修的備品")+(its.map(i=>stRow(i,`<div class="s">有 ${i.pend} ${esc(i.unit||"個")}待修</div>`)).join("")||empty("目前沒有待修品項"))}
+ else if(k=="rep"){const n=sum(i=>i.rep);const ors=openRsend();
+  h=head(`🛠 送修中（${n} 件${ors.length?`・${ors.length} 筆未回`:""}）`,"外送到廠商維修、尚未回廠的備品")+(n||ors.length?stRepRows()||empty("目前沒有送修中品項"):empty("目前沒有送修中品項"))}
+ else return;
+ openM(`<div class="stlist" data-k="${k}">${h}</div>`)};
+// 低庫存（需要採購）彈窗：品項可點進詳情，詳情可返回
+new MutationObserver(()=>{const bp=document.getElementById("buypop");if(!bp||bp.dataset.st)return;bp.dataset.st=1;
+ const low=S.items.filter(i=>TOT(i)<=i.safety);bp.querySelectorAll(".buypop-item").forEach((el,i)=>{const it=low[i];if(!it)return;el.style.cursor="pointer";el.setAttribute("role","button");
+  el.onclick=()=>{bp.remove();_stFrom="buylow";detail(it.id)}})}).observe(document.body,{childList:true});
+V2.statClose=()=>{_stFrom=null;closeM()};
+{const o=window.detail;window.detail=function(id){const from=_stFrom;o.apply(this,arguments);if(!from)return;
+ try{const s=document.getElementById("sh");const bar=document.createElement("div");bar.className="stback";
+  bar.innerHTML=`<button class="pill" type="button" onclick="${from=="buylow"?"V2.statClose();buyPop()":`V2.statList('${from}')`}">‹ 返回清單</button><button class="pill" type="button" onclick="V2.statClose()">✕ 關閉</button>`;
+  s.prepend(bar);s.querySelectorAll("button").forEach(b=>{if(b.closest(".stback"))return;const oc=(b.getAttribute("onclick")||"").trim();if(/^(need|needA)\(/.test(oc))b.style.display="none"});
+ }catch(e){}}}
+{const o=window.closeM;window.closeM=function(){_stFrom=null;return o.apply(this,arguments)}}
 function thHeader(){const hd=document.querySelector("header");if(!hd||hd.dataset.th)return;hd.dataset.th=1;
  const lb=document.getElementById("lockBtn");
  hd.innerHTML=`<div class="thbar"><button type="button" class="thic" id="thSearch" aria-label="搜尋庫存">${thsvg("search")}</button><div class="thtt"><span class="logo">花壇備品倉儲</span><div class="thsub" id="thSub">即時儀表板</div></div><div class="thright"><button type="button" class="thic" id="thGear" aria-label="設定">${thsvg("gear")}</button></div><div class="thlo"></div></div>`;
@@ -164,7 +199,8 @@ function thStats(){if(tab!="home"||!me())return;const c=m.querySelector(".cards"
  const sum=f=>S.items.reduce((a,i)=>a+(+f(i)||0),0),low=S.items.filter(i=>TOT(i)<=i.safety).length;
  const brk=`倉 ${sum(i=>i.qty)}・場 ${sum(i=>i.floor)}<br>裝 ${sum(i=>instSum(i.id))}・待 ${sum(i=>i.pend)}・修 ${sum(i=>i.rep)}`;
  const C=(cls,ic,l,n,u,x,oc)=>`<div class="card thc ${cls}"${oc?` onclick="${oc}" role="button"`:""}><span class="thi">${thsvg(ic)}</span><div class="thl">${l}</div><div class="thn">${n}</div><div class="thu">${u}</div>${x||""}</div>`;
- m.prepend(c);c.innerHTML=C("c-g","items","品項數",S.items.length,"項")+C("c-o","total","總庫存",sum(i=>TOT(i)),"件",`<div class="ths">${brk}</div>`)+C("c-r","low","低庫存",low,"需補貨","",low?"buyPop()":"")+C("c-b","pend","待修",sum(i=>i.pend),"件")+C("c-p","rep","送修中",sum(i=>i.rep),"件")}
+ m.prepend(c);c.innerHTML=C("c-g","items","品項數",S.items.length,"項")+C("c-o","total","總庫存",sum(i=>TOT(i)),"件",`<div class="ths">${brk}</div>`)+C("c-r","low","低庫存",low,"需補貨","",low?"buyPop()":"V2.statList('low')")+C("c-b","pend","待修",sum(i=>i.pend),"件")+C("c-p","rep","送修中",sum(i=>i.rep),"件");
+ [...c.querySelectorAll(".thc")].forEach((e,i)=>{const k=["all","total","low","pend","rep"][i];if(k=="low"&&low)return;e.setAttribute("onclick",`V2.statList('${k}')`);e.setAttribute("role","button");e.setAttribute("tabindex","0");e.onkeydown=ev=>{if(ev.key=="Enter"||ev.key==" "){ev.preventDefault();V2.statList(k)}}})}
 function bigBtns(){if(tab!="home"||!me())return;const B=[["in","in","進貨","入庫/收貨","move(null,'in')","b-in"],["swap","swap","更換","零部件更換","V2.swapForm()","b-sw"],["rsend","rsend","送修","外送維修","V2.rsendPick()","b-rs"],["rback","rback","回廠","回廠檢修","V2.rbackPick()","b-rb"]].filter(b=>can(b[0]));
  const X=[["out","🚚 現場庫存","move(null,'out')"]].filter(b=>can(b[0]));if(can("audit"))X.push(["audit","📜 操作紀錄","V2.auditView()"]);
  if(B.length){const h=document.createElement("div");h.className="v2qh";h.textContent="快速操作";const d=document.createElement("div");d.className="v2big";d.innerHTML=B.map(b=>`<button class="${b[5]}" onclick="${b[4]}"><span class="qi">${thsvg(b[1])}</span><span class="qt"><b>${b[2]}</b><small>${b[3]}</small></span></button>`).join("");m.prepend(d);m.prepend(h)}

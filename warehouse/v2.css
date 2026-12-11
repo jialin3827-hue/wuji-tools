@@ -142,3 +142,18 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
 .thbar{box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 0 0 1px rgba(212,175,55,.12) inset,0 0 18px rgba(212,175,55,.16),0 10px 26px rgba(0,0,0,.55),0 20px 40px rgba(0,0,0,.25)!important}
 nav{box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 0 16px rgba(212,175,55,.16),0 -6px 24px rgba(0,0,0,.55),0 12px 28px rgba(0,0,0,.5)!important}
 @media(prefers-reduced-motion:reduce){.v2big button,.v2xtra button,.btn,.pill,.thst .thc,#m > .row{transition:none!important}}
+/* ===== 2026-12-11 統計卡點擊清單（底部面板，沿用深色微 3D 風格） ===== */
+.thst .thc{cursor:pointer!important;transition:transform .12s var(--m3-ease,ease),box-shadow .12s var(--m3-ease,ease)}
+.thst .thc:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 0 8px color-mix(in srgb,var(--c) 35%,transparent),0 2px 6px rgba(0,0,0,.5)!important}
+.thst .thc:focus-visible{outline:2px solid var(--gold,#D4AF37);outline-offset:2px}
+.sthd{display:flex;align-items:center;gap:8px;margin:0 0 4px;position:sticky;top:-16px;z-index:2;padding:4px 0;background:linear-gradient(180deg,rgba(14,22,40,.98),rgba(14,22,40,.92))}
+.sthd h3{margin:0;flex:1;min-width:0}
+.sthd .pill,.stback .pill{flex:0 0 auto;min-height:36px}
+.stsum{font-size:13px;color:var(--mu,#A9B6C9);margin:0 0 8px}
+.stlist .row.stit{cursor:pointer;align-items:center}
+.stlist .row.stit .t{min-width:0}
+.stlist .stq{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:12px;color:#C3CEDD}
+.stlist .stq b{color:#F6E3A1;font-variant-numeric:tabular-nums}
+.stlist .row.stit .q{flex:0 0 auto;text-align:right;font-weight:800}
+.stempty{padding:22px 12px;text-align:center;color:#C3CEDD;border:1px dashed rgba(212,175,55,.3);border-radius:16px;margin:8px 0;background:linear-gradient(180deg,rgba(22,34,56,.6),rgba(10,18,34,.7))}
+.stback{display:flex;justify-content:space-between;gap:8px;margin:0 0 10px}
