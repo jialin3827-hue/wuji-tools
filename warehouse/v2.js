@@ -129,8 +129,47 @@ cfWrap("doInst",id=>cfHtml("inst",ifr.value,label(find(id))));
 cfWrap("doUninst",id=>cfHtml("uninst",uto.value,label(find(id))));
 // ===== 加減按鈕、首頁大按鈕、權限隱藏 =====
 function steppers(root){(root||document).querySelectorAll("input[type=number]:not([data-st])").forEach(inp=>{inp.dataset.st=1;const w=document.createElement("div");w.className="v2step";inp.parentNode.insertBefore(w,inp);const mk=(t,d)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.setAttribute("aria-label",d>0?"加一":"減一");b.onclick=()=>{const mn=inp.min!==""?+inp.min:0;inp.value=Math.max(mn,(parseInt(inp.value)||0)+d);inp.dispatchEvent(new Event("input",{bubbles:true}))};return b};w.appendChild(mk("−",-1));w.appendChild(inp);w.appendChild(mk("＋",1))})}
-function bigBtns(){if(tab!="home"||!me())return;const B=[["in","📥 進貨","move(null,'in')","b-in"],["swap","🔁 更換","V2.swapForm()","b-sw"],["rsend","🛠 送修","V2.rsendPick()","b-rs"],["rback","📦 回廠","V2.rbackPick()","b-rb"],["out","🚚 現場庫存","move(null,'out')","b-out"]].filter(b=>can(b[0]));const d=document.createElement("div");d.className="v2big";d.innerHTML=B.map(b=>`<button class="${b[3]}" onclick="${b[2]}">${b[1]}</button>`).join("")+(can("audit")?`<button class="b-au" onclick="V2.auditView()">📜 操作紀錄</button>`:"");m.prepend(d)}
-{const o=window.render;window.render=function(){o.apply(this,arguments);try{bigBtns();if(tab=="mach"){const b=document.createElement("button");b.className="btn";b.textContent="🏭 機台與料性（新增機台／料性對照表）";b.onclick=machAdmin;m.prepend(b)}if(tab=="set"){const b=document.createElement("button");b.className="btn";b.textContent="📜 查看操作紀錄（audit）";b.onclick=V2.auditView;m.querySelector("footer")?.before(b)}permSweep(m);steppers(m)}catch(e){console.warn(e)}}}
+// ===== 外觀：Muse 風格（只改畫面；功能、權限、資料不動）=====
+const THI={
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ items:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+ total:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>',
+ low:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+ pend:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.1-2.1z"/>',
+ rep:'<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+ in:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/>',
+ swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+ rsend:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.1-2.1z"/><path d="M15 15l6 6"/>',
+ rback:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M12 18v-5M9.8 15.2L12 13l2.2 2.2"/>',
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ inv:'<path d="M4 6h16v4H4zM4 14h16v4H4z"/><path d="M8 8h.01M8 16h.01"/>',
+ mach:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+ log:'<path d="M7 4h10v17H7z"/><path d="M9 9h6M9 13h6M9 17h4"/>',
+ hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ scrap:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ set:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>'};
+const thsvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${THI[k]||""}</svg>`;
+function thHeader(){const hd=document.querySelector("header");if(!hd||hd.dataset.th)return;hd.dataset.th=1;
+ const lb=document.getElementById("lockBtn");
+ hd.innerHTML=`<div class="thbar"><button type="button" class="thic" id="thSearch" aria-label="搜尋庫存">${thsvg("search")}</button><div class="thtt"><span class="logo">花壇備品倉儲</span><div class="thsub" id="thSub">即時儀表板</div></div><div class="thright"><button type="button" class="thic" id="thGear" aria-label="設定">${thsvg("gear")}</button></div><div class="thlo"></div></div>`;
+ if(lb)hd.querySelector(".thlo").appendChild(lb);
+ hd.querySelector("#thSearch").onclick=()=>{if(!me())return;tab="inv";render();setTimeout(()=>{const i=document.querySelector('#m input[placeholder^="🔍"]');if(i)i.focus()},50)};
+ hd.querySelector("#thGear").onclick=()=>{if(!me())return;if(isAdmin()){tab="set";render()}else toast("設定僅限管理員")}}
+function thSub(){const e=document.getElementById("thSub");if(!e)return;let t=0;try{(S.log||[]).forEach(l=>{if(l&&l.t>t)t=l.t});(S.audit||[]).forEach(a=>{if(a&&a.t>t)t=a.t})}catch(x){}
+ let s="即時儀表板";if(t){const d=new Date(t),z=n=>String(n).padStart(2,"0");s+=`｜更新 ${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}`}e.textContent=s;
+ const g=document.getElementById("thGear");if(g)g.style.visibility=me()&&!isAdmin()?"hidden":""}
+function thNav(){document.querySelectorAll("nav button[data-t]").forEach(b=>{if(b.querySelector(".ni"))return;const i=document.createElement("span");i.className="ni";i.innerHTML=thsvg(b.dataset.t);b.prepend(i)})}
+function thStats(){if(tab!="home"||!me())return;const c=m.querySelector(".cards");if(!c||c.dataset.th)return;c.dataset.th=1;c.classList.add("thst");
+ const sum=f=>S.items.reduce((a,i)=>a+(+f(i)||0),0),low=S.items.filter(i=>TOT(i)<=i.safety).length;
+ const brk=`倉 ${sum(i=>i.qty)}・場 ${sum(i=>i.floor)}<br>裝 ${sum(i=>instSum(i.id))}・待 ${sum(i=>i.pend)}・修 ${sum(i=>i.rep)}`;
+ const C=(cls,ic,l,n,u,x,oc)=>`<div class="card thc ${cls}"${oc?` onclick="${oc}" role="button"`:""}><span class="thi">${thsvg(ic)}</span><div class="thl">${l}</div><div class="thn">${n}</div><div class="thu">${u}</div>${x||""}</div>`;
+ m.prepend(c);c.innerHTML=C("c-g","items","品項數",S.items.length,"項")+C("c-o","total","總庫存",sum(i=>TOT(i)),"件",`<div class="ths">${brk}</div>`)+C("c-r","low","低庫存",low,"需補貨","",low?"buyPop()":"")+C("c-b","pend","待修",sum(i=>i.pend),"件")+C("c-p","rep","送修中",sum(i=>i.rep),"件")}
+function bigBtns(){if(tab!="home"||!me())return;const B=[["in","in","進貨","入庫/收貨","move(null,'in')","b-in"],["swap","swap","更換","零部件更換","V2.swapForm()","b-sw"],["rsend","rsend","送修","外送維修","V2.rsendPick()","b-rs"],["rback","rback","回廠","回廠檢修","V2.rbackPick()","b-rb"]].filter(b=>can(b[0]));
+ const X=[["out","🚚 現場庫存","move(null,'out')"]].filter(b=>can(b[0]));if(can("audit"))X.push(["audit","📜 操作紀錄","V2.auditView()"]);
+ if(B.length){const h=document.createElement("div");h.className="v2qh";h.textContent="快速操作";const d=document.createElement("div");d.className="v2big";d.innerHTML=B.map(b=>`<button class="${b[5]}" onclick="${b[4]}"><span class="qi">${thsvg(b[1])}</span><span class="qt"><b>${b[2]}</b><small>${b[3]}</small></span></button>`).join("");m.prepend(d);m.prepend(h)}
+ if(X.length){const x=document.createElement("div");x.className="v2xtra";x.innerHTML=X.map(b=>`<button onclick="${b[2]}">${b[1]}</button>`).join("");const g=m.querySelector(".v2big");if(g)g.after(x);else m.prepend(x)}}
+{const o=window.render;window.render=function(){o.apply(this,arguments);try{thHeader();thNav();thSub();bigBtns();thStats();if(tab=="mach"){const b=document.createElement("button");b.className="btn";b.textContent="🏭 機台與料性（新增機台／料性對照表）";b.onclick=machAdmin;m.prepend(b)}if(tab=="set"){const b=document.createElement("button");b.className="btn";b.textContent="📜 查看操作紀錄（audit）";b.onclick=V2.auditView;m.querySelector("footer")?.before(b)}permSweep(m);steppers(m)}catch(e){console.warn(e)}}}
 {const o=window.openM;window.openM=function(){o.apply(this,arguments);try{permSweep(document.getElementById("sh"));steppers(document.getElementById("sh"))}catch(e){}}}
 new MutationObserver(()=>{const s=document.getElementById("sh");if(s){permSweep(s);steppers(s)}}).observe(document.getElementById("md"),{childList:true,subtree:true});
 // 啟動：已登入的分頁重畫一次，套用新功能
