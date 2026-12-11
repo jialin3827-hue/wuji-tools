@@ -113,3 +113,32 @@ nav button.on .ni{filter:drop-shadow(0 0 6px rgba(246,215,122,.8))}
 nav button.on::before{display:none!important}
 main{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
 @media(min-width:760px){header .thbar{max-width:720px;margin:0 auto}nav{left:50%!important;right:auto!important;width:min(720px,calc(100% - 16px));transform:translateX(-50%)}}
+/* ===== 2026-12-11 微 3D 視覺優化（只改樣式：圓角 16px、柔和陰影、細微漸層、按壓下沉 1px） ===== */
+:root{--m3-lift:0 1px 0 rgba(255,255,255,.06) inset,0 1px 2px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.45),0 16px 32px rgba(0,0,0,.28);--m3-ease:cubic-bezier(.2,.7,.3,1)}
+/* 數字卡：微微浮起 */
+.thst .thc{border-radius:16px!important;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 20%,rgba(20,30,52,.92)) 0%,color-mix(in srgb,var(--c) 8%,rgba(12,20,38,.92)) 45%,rgba(6,11,24,.95) 100%)!important;box-shadow:0 1px 0 rgba(255,255,255,.10) inset,0 -1px 0 rgba(0,0,0,.35) inset,0 0 0 1px color-mix(in srgb,var(--c) 18%,transparent) inset,0 0 12px color-mix(in srgb,var(--c) 40%,transparent),0 6px 14px rgba(0,0,0,.5),0 14px 28px rgba(0,0,0,.3)!important}
+.thst .thc[onclick]{transition:transform .12s var(--m3-ease),box-shadow .12s var(--m3-ease)}
+.thst .thc[onclick]:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 0 8px color-mix(in srgb,var(--c) 35%,transparent),0 2px 6px rgba(0,0,0,.5)!important}
+/* 快速操作大按鈕：上方高光、底部陰影 */
+.v2big button{border-radius:16px!important;box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 -3px 0 rgba(0,0,0,.22) inset,0 -14px 22px rgba(0,0,0,.18) inset,0 2px 4px rgba(0,0,0,.4),0 10px 22px rgba(0,0,0,.5)!important;transition:transform .12s var(--m3-ease),box-shadow .12s var(--m3-ease),filter .12s}
+.v2big button::after{height:42%;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 80%,rgba(255,255,255,0))}
+.v2big button:active{transform:translateY(1px);filter:brightness(.97);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 -2px 0 rgba(0,0,0,.2) inset,0 1px 3px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.4)!important}
+/* 現場庫存／操作紀錄 */
+.v2xtra button{background:linear-gradient(180deg,rgba(30,42,66,.92),rgba(14,22,40,.94))!important;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 -2px 0 rgba(0,0,0,.25) inset,0 4px 10px rgba(0,0,0,.4);transition:transform .12s var(--m3-ease),box-shadow .12s var(--m3-ease)}
+.v2xtra button:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 1px 3px rgba(0,0,0,.45)}
+/* 機台安裝總覽、現場配置圖（首頁列卡） */
+#m > .row{border-radius:16px!important;background:linear-gradient(180deg,rgba(28,40,64,.9) 0%,rgba(16,26,46,.9) 50%,rgba(9,16,32,.94) 100%)!important;box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 -1px 0 rgba(0,0,0,.3) inset,0 2px 4px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.45),0 16px 30px rgba(0,0,0,.25)!important}
+#m > .row[onclick]{transition:transform .12s var(--m3-ease),box-shadow .12s var(--m3-ease)}
+#m > .row[onclick]:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 1px 3px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.35)!important}
+#m > .row.buywarn{background:linear-gradient(180deg,rgba(82,20,34,.86),rgba(52,12,22,.88) 55%,rgba(32,8,16,.92) 100%)!important}
+/* 一般按鈕：細微高光＋底部陰影＋按壓下沉 */
+.btn,.pill{box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 -1px 0 rgba(0,0,0,.22) inset,0 2px 5px rgba(0,0,0,.3);transition:transform .12s var(--m3-ease),box-shadow .12s var(--m3-ease)}
+.btn.ac{box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 -2px 0 rgba(0,0,0,.18) inset,0 3px 8px rgba(0,0,0,.4)!important}
+.btn:active,.pill:active,.thic:active{transform:translateY(1px)}
+.btn:active,.pill:active{box-shadow:0 1px 2px rgba(0,0,0,.35) inset,0 1px 2px rgba(0,0,0,.3)!important}
+/* 標題：金色＋一點立體光澤（非全 3D 字） */
+.thtt .logo{background:linear-gradient(180deg,#FFFBEA 0%,#F8E9B0 32%,#EBCF78 52%,#DCB84E 70%,#D4AF37 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;filter:drop-shadow(0 1px 0 rgba(255,250,225,.35)) drop-shadow(0 1.5px 0 rgba(70,48,0,.8)) drop-shadow(0 2.5px 3px rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(212,175,55,.28))!important}
+/* 標題列、底部導覽：微微浮起 */
+.thbar{box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 0 0 1px rgba(212,175,55,.12) inset,0 0 18px rgba(212,175,55,.16),0 10px 26px rgba(0,0,0,.55),0 20px 40px rgba(0,0,0,.25)!important}
+nav{box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 0 16px rgba(212,175,55,.16),0 -6px 24px rgba(0,0,0,.55),0 12px 28px rgba(0,0,0,.5)!important}
+@media(prefers-reduced-motion:reduce){.v2big button,.v2xtra button,.btn,.pill,.thst .thc,#m > .row{transition:none!important}}
