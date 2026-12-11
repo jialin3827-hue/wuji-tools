@@ -1,0 +1,63 @@
+/* 舞吉股市大亨｜3D 華麗版（虛擬幣頁、回測頁共用，只換配色與樣式；不改任何邏輯與資料） */
+:root{--bg:#0B0A24;--p:rgba(30,27,75,.62);--ln:rgba(245,200,76,.22);--tx:#F4F1FF;--mu:#A9A6CF;--ac:#F5C84C;--cy:#F5C84C;--pu:#C9C4FF;
+ --gold:#F5C84C;--gold2:#FFE9A8;--goldgrad:linear-gradient(180deg,#FFE9A8 0%,#F5C84C 48%,#B8860B 100%);--grad:linear-gradient(135deg,#1E1B4B 0%,#312E81 55%,#4338CA 100%)}
+html,body{color-scheme:dark;background:#0B0A24;color:var(--tx)}
+body{background-color:#0B0A24;background-image:radial-gradient(900px 480px at 50% -10%,rgba(99,102,241,.38),transparent 60%),radial-gradient(600px 360px at 100% 30%,rgba(245,200,76,.10),transparent 55%),linear-gradient(rgba(245,200,76,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(245,200,76,.035) 1px,transparent 1px);background-size:auto,auto,32px 32px,32px 32px;background-attachment:fixed}
+header{background:linear-gradient(180deg,#1E1B4B,#2A2780 70%,#312E81);border-bottom:1px solid rgba(245,200,76,.45);box-shadow:0 12px 30px rgba(0,0,0,.6),0 1px 0 rgba(245,200,76,.5)}
+header::after{background:radial-gradient(ellipse 50% 60% at 82% 0%,rgba(245,200,76,.28),transparent 55%),radial-gradient(ellipse 40% 50% at 8% 110%,rgba(129,140,248,.35),transparent 50%)}
+header a{border-color:rgba(245,200,76,.4)!important}
+.logo{background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 6px rgba(245,200,76,.45));letter-spacing:.06em}
+.tag,.live,.stat{border-color:rgba(245,200,76,.45)}
+.tag.r{background:var(--goldgrad);color:#2B1B00;border-color:transparent}
+.clock{text-shadow:0 0 10px rgba(245,200,76,.5);color:var(--gold2)}
+/* 3D 玻璃卡片 */
+.pn,.card,#settle .box,.box{background:linear-gradient(155deg,rgba(255,255,255,.14) 0%,rgba(79,70,229,.20) 38%,rgba(20,18,60,.78) 100%);border:1px solid rgba(245,200,76,.28);
+ -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+ box-shadow:0 14px 28px rgba(0,0,0,.5),0 2px 0 rgba(255,255,255,.10) inset,0 -3px 0 rgba(0,0,0,.35) inset,0 0 22px rgba(99,102,241,.14);color:var(--tx)}
+.pn:hover,.pn.glow{border-color:rgba(245,200,76,.6);box-shadow:0 18px 34px rgba(0,0,0,.6),0 0 24px rgba(245,200,76,.25),0 2px 0 rgba(255,255,255,.12) inset}
+.pn h3{color:var(--gold2);background:linear-gradient(90deg,rgba(245,200,76,.14),transparent);text-shadow:0 0 10px rgba(245,200,76,.3);border-bottom-color:rgba(245,200,76,.25)}
+.pn h3 em{color:var(--mu)}
+/* 跑馬燈、區塊 */
+.mq{background:rgba(8,7,30,.7);box-shadow:0 6px 16px rgba(0,0,0,.45) inset;border-bottom:1px solid rgba(245,200,76,.3)}
+.blk{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(79,70,229,.2));border-color:rgba(245,200,76,.4);box-shadow:0 6px 12px rgba(0,0,0,.4)}
+.blk b{color:var(--gold)}.blk em{color:var(--gold2)}
+.chn{background:linear-gradient(90deg,#C9C4FF,#F5C84C);box-shadow:0 0 6px #F5C84C}
+.chn::before,.chn::after{border-color:#F5C84C;background:#1E1B4B}
+/* 圖表容器：圖是 canvas 用淺色字畫的，維持淺色螢幕面板，避免文字看不見 */
+.cv{background:#EEF1FB!important;border:1px solid rgba(245,200,76,.5);box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 3px rgba(11,10,36,.9) inset}
+/* 按鈕、輸入 */
+.seg button,.chip,.sess button,.focus-acts .buy,button.sec,.xbtn{background:rgba(8,7,30,.6);color:var(--tx);border-color:rgba(245,200,76,.3)}
+.seg button.on,.chip.on,.sess button.on{background:var(--goldgrad);color:#2B1B00;border-color:transparent;box-shadow:0 4px 0 #7A5A06,0 0 16px rgba(245,200,76,.4)}
+.chip small{color:var(--mu)}.chip.on small{color:#4a3500}
+input,select,textarea,input[type=text]{background:rgba(8,7,30,.6)!important;color:var(--tx)!important;border-color:rgba(245,200,76,.3)!important}
+input:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(245,200,76,.25),0 0 14px rgba(245,200,76,.3)!important}
+input[type=date]{color-scheme:dark}
+.buy{background:linear-gradient(180deg,#FF7A90,#E11D48);border-top:1px solid rgba(255,255,255,.4)}
+.sell{background:linear-gradient(180deg,#4EE3B5,#059669);border-top:1px solid rgba(255,255,255,.4)}
+.focus-acts .buy{background:linear-gradient(180deg,#FF7A90,#E11D48);color:#fff}
+.focus-tag{background:var(--goldgrad);color:#2B1B00}
+.focus,.focus-card{background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(20,18,60,.8))!important;border-color:rgba(245,200,76,.4)!important;color:var(--tx)}
+#toast{background:linear-gradient(180deg,#312E81,#1E1B4B)!important;border:1px solid var(--gold)!important;color:var(--gold2)!important;box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 18px rgba(245,200,76,.3)}
+#settle{background:rgba(5,4,20,.78)}
+a{color:var(--gold2)}header a{color:#fff}
+table th,table td{border-color:rgba(245,200,76,.18)!important}
+details{color:var(--tx)}
+.mu,.note,small{color:var(--mu)}
+@media(prefers-reduced-motion:reduce){.ixtrack,.chg{animation:none!important}}
+#est,#est.ph,.est,.ph{background:rgba(8,7,30,.6)!important;color:var(--mu)!important;border-color:rgba(245,200,76,.3)!important}
+#est b,.est b{color:var(--gold2)}
+button.sec,.rst,#rstv2{background:rgba(8,7,30,.6)!important;color:var(--gold2)!important;border:1px solid rgba(245,200,76,.4)!important}
+#langpick{background-color:#0B0A24!important;color:var(--tx)!important;background-image:radial-gradient(700px 420px at 50% -10%,rgba(99,102,241,.45),transparent 60%),radial-gradient(500px 300px at 90% 100%,rgba(245,200,76,.14),transparent 60%)!important;overflow:auto}
+#langpick>div{color:var(--mu)!important}
+#langpick>div:nth-child(2){background:var(--goldgrad)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+#langpick button[data-l]{background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(30,27,75,.75))!important;color:var(--tx)!important;border-color:rgba(245,200,76,.3)!important;box-shadow:0 8px 0 -2px rgba(0,0,0,.4),0 10px 20px rgba(0,0,0,.45)!important}
+#langpick button[data-l][style*="22D3EE"]{border-color:#F5C84C!important;background:linear-gradient(155deg,rgba(245,200,76,.3),rgba(79,70,229,.35))!important;color:var(--gold2)!important}
+#langpick #lgo{background:var(--goldgrad)!important;color:#2B1B00!important;box-shadow:0 6px 0 #7A5A06,0 14px 24px rgba(0,0,0,.5)!important}
+#feer,#v2r,#busyt{background:rgba(8,7,30,.6)!important;color:var(--gold2)!important;border:1px solid rgba(245,200,76,.4)!important}
+.k{background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(30,27,75,.7))!important;border-color:rgba(245,200,76,.28)!important;box-shadow:0 8px 16px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.08) inset!important}
+.k b{background:linear-gradient(180deg,#fff,#FFE9A8 50%,#F5C84C);-webkit-background-clip:text;background-clip:text;text-shadow:none}
+.k b.up,.k b.u,.k b.dn,.k b.d,.k b[class]{-webkit-background-clip:border-box;background:none;background-clip:border-box}
+.tg,.in{background:rgba(245,200,76,.16)!important;color:var(--gold2)!important}
+[style*="F0FBFF" i],[style*="ECFEFF" i],[style*="E0F2FE" i],[style*="background:#fff" i],[style*="background: #fff" i]{background:rgba(245,200,76,.14)!important;color:var(--tx)!important}
+.focus-acts .det{background:rgba(8,7,30,.6)!important;color:var(--gold2)!important;border-color:rgba(245,200,76,.4)!important}
+.focus .risk,.focus .rk,.focus .warn,.focus .note{background:rgba(245,200,76,.10)!important;color:var(--mu)!important}

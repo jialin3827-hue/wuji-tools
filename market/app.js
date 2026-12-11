@@ -207,7 +207,7 @@ async function vQuote(){const m=S.acct,s=S.cur[m],x=D[m].map[s];if(!x){$('#view'
  <div class="t"><span class="px ${cls(c)}">${pxf(lp.p,m)}</span><span class="b ${cls(c)}">${c>0?'▲':c<0?'▼':''}${pxf(Math.abs(c),m)}　${pf(cp)}</span>${lp.q?`<span class="mu">盤中 ${hm(lp.q.ts)}${lp.q.mid?'（買賣中價）':''}・延遲</span>`:''}</div>
  <div class="grid4"><div><span>開盤</span>${pxf(x.o,m)}</div><div><span>最高</span><b class="${cls(x.h-x.pc)}">${pxf(x.h,m)}</b></div><div><span>最低</span><b class="${cls(x.l-x.pc)}">${pxf(x.l,m)}</b></div><div><span>${m==='tw'?'成交量(張)':'成交量(股)'}</span>${nf(m==='tw'?x.v/1000:x.v)}</div>
  <div><span>昨收</span>${pxf(x.pc,m)}</div><div><span>資料日</span>${x.d}</div><div><span>幣別</span>${MK[m].cur}</div><div><span>持有</span>${nf((S.a[m].pos[s]||{}).q||0)} 股</div></div></div>
- <div class="lgd"><span>日K</span><b style="color:#D97706">MA5</b><b style="color:#3B82F6">MA20</b><b style="color:#A855F7">MA60</b><span class="sp"></span></div><div id="chart"></div>
+ <div class="lgd"><span>日K</span><b style="color:#FFD54A">MA5</b><b style="color:#60A5FA">MA20</b><b style="color:#C084FC">MA60</b><span class="sp"></span></div><div id="chart"></div>
  <div class="trade"><div class="book" id="book"></div><div class="op" id="op"></div></div>
  <div class="note">五檔為依收盤價產生的模擬掛單，非真實委買委賣。市價單：盤中以最新可得價格成交，收盤後排隊到下一次價格更新以開盤價成交；限價單：下一次價格更新觸及限價才成交，否則當日失效。${m==='tw'?'手續費 0.1425%（整張最低 20 元、零股最低 1 元），證交稅賣出 0.3%（ETF 0.1%、現股當沖 0.15%），手續費折扣可在 ⚙️ 設定，皆為模擬。':'美股佣金預設 0（可在 ⚙️ 設定），賣出另計 SEC 與 FINRA TAF 規費（模擬）。'}</div>${DISC}`;
  if(!UI.px)UI.px=String(x.c);renderBook(x);renderOp();
@@ -245,13 +245,13 @@ async function place(){const m=S.acct,s=S.cur[m],x=D[m].map[s],a=S.a[m],lot=m===
   save();renderOp()}
 function ma(b,n){const o=[];let s=0;b.forEach((x,i)=>{s+=x[4];if(i>=n)s-=b[i-n][4];if(i>=n-1)o.push({time:x[0],value:+(s/n).toFixed(3)})});return o}
 function drawChart(b,m){const el=$('#chart');if(!el||!window.LightweightCharts)return;el.innerHTML='';if(!b.length){el.innerHTML='<div class="empty">K 線資料累積中</div>';return}
- const up=m==='tw'?'#E11D48':'#059669',dn=m==='tw'?'#059669':'#E11D48';
- chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:230,layout:{background:{color:'#ffffff'},textColor:'#4A5270',fontSize:11},grid:{vertLines:{color:'#E8EBF7'},horzLines:{color:'#E8EBF7'}},rightPriceScale:{borderColor:'#DDE3F5'},timeScale:{borderColor:'#DDE3F5'},crosshair:{mode:0},localization:{locale:'zh-TW'}});
+ const up=m==='tw'?'#FF4D6A':'#2DD4A0',dn=m==='tw'?'#2DD4A0':'#FF4D6A';
+ chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:230,layout:{background:{color:'#0B0A24'},textColor:'#A9A6CF',fontSize:11},grid:{vertLines:{color:'rgba(245,200,76,.08)'},horzLines:{color:'rgba(245,200,76,.10)'}},rightPriceScale:{borderColor:'rgba(245,200,76,.3)'},timeScale:{borderColor:'rgba(245,200,76,.3)'},crosshair:{mode:0},localization:{locale:'zh-TW'}});
  const cs=chart.addCandlestickSeries({upColor:up,downColor:dn,wickUpColor:up,wickDownColor:dn,borderVisible:false});cs.priceScale().applyOptions({scaleMargins:{top:.06,bottom:.26}});
  cs.setData(b.map(x=>({time:x[0],open:x[1],high:x[2],low:x[3],close:x[4]})));
  const vs=chart.addHistogramSeries({priceScaleId:'v',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});chart.priceScale('v').applyOptions({scaleMargins:{top:.8,bottom:0}});
  vs.setData(b.map(x=>({time:x[0],value:x[5],color:(x[4]>=x[1]?up:dn)+'88'})));
- [[5,'#D97706'],[20,'#3B82F6'],[60,'#A855F7']].forEach(([n,c])=>chart.addLineSeries({color:c,lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}).setData(ma(b,n)));
+ [[5,'#FFD54A'],[20,'#60A5FA'],[60,'#C084FC']].forEach(([n,c])=>chart.addLineSeries({color:c,lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}).setData(ma(b,n)));
  const n=b.length;chart.timeScale().setVisibleLogicalRange({from:Math.max(0,n-70),to:n+1})}
 
 function vPort(){const m=S.acct,a=S.a[m],v=value(m),pl=v.mv-v.cost,cap0=initOf(m),ret=v.tot/cap0-1,ps=Object.entries(a.pos);
