@@ -1,0 +1,37 @@
+/* v2 深色工業風 */
+:root{--bg:#0F141B;--p1:#18202B;--p2:#202A37;--ln:rgba(148,163,184,.22);--tx:#E6EDF5;--mu:#9AA8BA;--ac:#F5B301;--cyan:#22D3EE;--red:#F43F5E;--grn:#22C55E;--pend:#3B82F6;--rep:#A855F7;--shadow:0 10px 28px rgba(0,0,0,.45);--shadow-sm:0 2px 10px rgba(0,0,0,.35);--grad:linear-gradient(135deg,#1F2937 0%,#111827 60%,#78350F 140%)}
+html,body{background:var(--bg)!important;color:var(--tx)}
+input,select,textarea{font-size:16px!important;background:var(--p2)!important;color:var(--tx)!important;border-color:var(--ln)!important}
+.card,.row,#lf,.sheet,.buypop-box{background:var(--p1)!important;color:var(--tx);border-color:var(--ln)!important;box-shadow:var(--shadow-sm)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+nav{background:rgba(15,20,27,.96)!important;border-top:1px solid rgba(245,179,1,.35)!important}
+nav button{color:var(--mu)}nav button.on{color:var(--ac)!important}nav button.on::before{background:var(--ac)!important;box-shadow:0 0 8px var(--ac)!important}
+header{background:linear-gradient(135deg,#111827,#1F2937)!important;border-bottom:2px solid var(--ac)!important}
+header .logo{text-shadow:none!important;color:#fff}
+.btn{background:var(--p2);color:var(--tx);border-color:var(--ln)}
+.btn.ac{background:linear-gradient(135deg,#F59E0B,#D97706)!important;color:#111!important;font-weight:800}
+.btn.dg{background:#3F1219!important;color:#FDA4AF!important;border-color:#F43F5E!important}
+.pill{background:var(--p2);color:var(--tx);border-color:var(--ln)}
+.card .n{color:var(--ac)!important;text-shadow:none!important}
+.lk,.s,.card .l{color:var(--mu)!important}
+h3{color:#F8FAFC}
+.row.st-ok{border-left:5px solid var(--grn)!important}
+.row.st-low{border-left:5px solid #F59E0B!important}
+.row.st-out{border-left:5px solid var(--red)!important}
+.row.st-pend{border-left:5px solid var(--pend)!important}
+.row.st-rep{border-left:5px solid var(--rep)!important}
+.row.buywarn{background:#2A1218!important;border-color:var(--red)!important}
+.low{color:var(--red)!important}
+.badge.pend{background:#1E3A8A!important;color:#BFDBFE!important;border-color:#3B82F6!important}
+.badge.rep{background:#4C1D95!important;color:#E9D5FF!important;border-color:#A855F7!important}
+.badge.inst{background:#134E4A!important;color:#99F6E4!important}
+#toast{background:#F59E0B!important;color:#111!important}
+.v2big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+.v2big button{min-height:64px;border-radius:16px;border:0;font-size:18px;font-weight:800;color:#0B0F14;box-shadow:var(--shadow-sm)}
+.v2big .b-in{background:#22C55E}.v2big .b-sw{background:#F59E0B}.v2big .b-rs{background:#A855F7;color:#fff}.v2big .b-rb{background:#3B82F6;color:#fff}.v2big .b-out{background:#14B8A6}.v2big .b-au{background:#334155;color:#E2E8F0}
+@media(min-width:900px){.v2big{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.v2step{display:flex;align-items:center;gap:6px;margin:4px 0 10px}.v2step input{margin:0!important;text-align:center;min-width:0}
+.v2step button{flex:0 0 44px;height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--p2);color:var(--ac);font-size:22px;font-weight:800}
+.v2cf{border:2px solid var(--ac)!important;margin:10px 0;display:block}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+html,body{overflow-x:hidden}
+#cloudBar #cloudReload{pointer-events:auto;cursor:pointer;color:#111;background:#fff}
