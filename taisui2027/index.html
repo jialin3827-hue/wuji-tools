@@ -6,6 +6,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="2027 丁未羊年免費犯太歲查詢：輸入出生年即可查屬羊／牛／狗／鼠是否犯太歲，也可查日主天干。支援民俗與立春算法、全家一起查、下載安太歲行事曆。">
 <meta name="keywords" content="2027犯太歲,犯太歲查詢,屬羊,屬牛,屬狗,屬鼠,屬龍犯太歲,屬雞犯太歲,偏沖,安太歲,日主速查,天干,日柱">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="炭武吉工作室">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="2027 丁未年，你的生肖要注意什麼？30 秒免費查">
+<meta property="og:description" content="輸入出生年，30 秒看 2027 丁未年你的生肖提醒，還能全家一起查、存成結果卡分享。屬文化與心靈參考。">
+<meta property="og:url" content="https://jialin3827-hue.github.io/wuji-tools/taisui2027/">
+<meta property="og:image" content="https://jialin3827-hue.github.io/wuji-tools/taisui2027/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2027 丁未年，你的生肖要注意什麼？30 秒免費查">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2027 丁未年，你的生肖要注意什麼？30 秒免費查">
+<meta name="twitter:description" content="輸入出生年，30 秒看 2027 丁未年你的生肖提醒，還能全家一起查、存成結果卡分享。屬文化與心靈參考。">
+<meta name="twitter:image" content="https://jialin3827-hue.github.io/wuji-tools/taisui2027/og.png">
 <title>2027 犯太歲查詢｜炭武吉工作室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -210,6 +224,7 @@ hr{border:0;border-top:3px solid var(--line);margin:1rem 0}
   <p><a href="../">← 回炭武吉工具</a></p>
 </footer>
 <script src="vendor/qrcode-generator/qrcode.js"></script>
+<script src="../share-kit.js"></script>
 <script>
 (function(){
 const ZODIAC=['鼠','牛','虎','兔','龍','蛇','馬','羊','猴','雞','狗','豬'];
@@ -1060,6 +1075,40 @@ document.getElementById('btnAddMember').onclick=()=>addCardRow('');
 document.getElementById('btnMakeCard').onclick=()=>makeFamilyCard();
 document.getElementById('btnDownloadCard').onclick=()=>downloadFamilyCard();
 document.getElementById('btnShareCard').onclick=()=>shareFamilyCard();
+
+
+/* ---- 結果卡與分享（新增）---- */
+(function(){
+  let lastQ=null;
+  const SHARE_URL=PAGE_URL+'?utm_source=share';
+  document.getElementById('btnQuery').addEventListener('click',()=>{
+    try{
+      const {y,date,time}=readMainInputs();
+      if(!y || y<1924 || y>2030) return;
+      lastQ=queryOne(y,date,time,mode);
+    }catch(e){}
+  });
+  function getCard(){
+    const a=lastQ && preferredAnalysis(lastQ);
+    if(!a) return null;
+    const hit=a.offenses.length>0;
+    const lines=hit
+      ? a.offenses.slice(0,2).map(o=>EXPLAIN[o])
+      : ['以固定規則判斷，2027 丁未年這個生肖不在值、沖、刑、破、害的名單內。','照自己的節奏走就好，把力氣放在想完成的事上。'];
+    return {
+      theme:{}, kicker:'炭武吉工作室｜2027 流年查詢', title:'我的 2027 丁未年',
+      big:'屬'+a.zodiac, badge: hit? labelOff(a.offenses) : '今年不在太歲名單內',
+      lines, cta:'你的 2027 呢？30 秒免費查', url:PAGE_URL, qrUrl:PAGE_URL+'?utm_source=result_card',
+      disclaimer:'屬文化與心靈參考，非投資或醫療建議。'
+    };
+  }
+  if(window.WujiShare){
+    window.WujiShare.mount(document.getElementById('resultCard'),{
+      page:'taisui2027', btnClass:'btn secondary', getCard, filename:'taisui-2027-result.png',
+      shareUrl:SHARE_URL, shareTitle:'2027 丁未年，你的生肖要注意什麼？', shareText:'我的 2027 丁未年查好了，你也來 30 秒免費查：'
+    });
+  }
+})();
 
 window.Taisui2027={branchIndex,offenses,analyzeYear,queryOne,labelOff,ZODIAC,TS,EXPLAIN,julianDay,dayPillarIndex,dayPillar,pillarFromIndex,isValidDate,CARDS,MONTH_TIPS,JIEQI_MONTHS,currentTipMeta,taipeiToday,GAN,ZHI,buildMember,drawFamilyCard,monthFocus,prefillCardMembers,readCardMembers,makeFamilyCard,PAGE_URL,QR_URL,drawQueryQr,MONTH_FOCUS};
 })();

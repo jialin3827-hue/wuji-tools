@@ -5,6 +5,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="2027 丁未年免費生日查詢：輸入月日（年份可選填），顯示星等與一句行動建議。不公布名次。屬文化與心靈參考。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="炭武吉工作室">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="2027 你的生日是幾顆星？輸入月日，30 秒免費查">
+<meta property="og:description" content="輸入生日月日，看 2027 丁未年的星等和一句行動建議，不用註冊、不存資料。屬文化與心靈參考。">
+<meta property="og:url" content="https://jialin3827-hue.github.io/wuji-tools/birthday-2027/">
+<meta property="og:image" content="https://jialin3827-hue.github.io/wuji-tools/birthday-2027/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2027 你的生日是幾顆星？輸入月日，30 秒免費查">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2027 你的生日是幾顆星？輸入月日，30 秒免費查">
+<meta name="twitter:description" content="輸入生日月日，看 2027 丁未年的星等和一句行動建議，不用註冊、不存資料。屬文化與心靈參考。">
+<meta name="twitter:image" content="https://jialin3827-hue.github.io/wuji-tools/birthday-2027/og.png">
 <title>2027 生日查詢｜炭武吉工作室</title>
 <style>
 :root{
@@ -237,6 +251,34 @@ footer a{color:var(--ink);font-weight:900;white-space:nowrap}
       });
     }
   });
+})();
+</script>
+<script src="../taisui2027/vendor/qrcode-generator/qrcode.js"></script>
+<script src="../share-kit.js"></script>
+<script>
+(function(){
+  var URL_BASE='https://jialin3827-hue.github.io/wuji-tools/birthday-2027/';
+  function getCard(){
+    var res=document.getElementById('result');
+    if(!res||!res.classList.contains('show')) return null;
+    var stars=(document.getElementById('starRow').textContent||'').trim();
+    var meta=(document.getElementById('resultMeta').textContent||'').split('｜');
+    var who=(meta[0]||'').trim().split(/\s+/)[0]||'';
+    var label=(meta[2]||'').trim();
+    var tip=(document.getElementById('resultTip').textContent||'').trim();
+    return {
+      theme:{big:'#F26522'}, kicker:'炭武吉工作室｜2027 生日查詢', title:'我的 2027 星等',
+      big:stars, badge:(who?who+'｜':'')+(label||'2027'),
+      lines:[tip], cta:'你的 2027 幾顆星？30 秒免費查', url:URL_BASE, qrUrl:URL_BASE+'?utm_source=result_card',
+      disclaimer:'屬文化與心靈參考，非投資或醫療建議。'
+    };
+  }
+  if(window.WujiShare){
+    window.WujiShare.mount(document.getElementById('result'),{
+      page:'birthday-2027', btnClass:'btn gold', getCard:getCard, filename:'birthday-2027-result.png',
+      shareUrl:URL_BASE+'?utm_source=share', shareTitle:'2027 你的生日是幾顆星？30 秒免費查', shareText:'我的 2027 星等查好了，你也來查：'
+    });
+  }
 })();
 </script>
 <script data-goatcounter="https://wujitycoon.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
