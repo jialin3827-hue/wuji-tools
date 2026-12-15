@@ -2,7 +2,7 @@
 // ===== 1. 狀態流轉表（每 1 件的影響；inst=安裝中，由安裝/拆下紀錄推算；total=總庫存；scrap=累計報廢，不計入總庫存）=====
 const FLOW={
 "in|":{name:"進貨",qty:1,total:1},
-"out|":{name:"領用到現場（現場庫存）",qty:-1,floor:1},
+"out|":{name:"倉庫轉現場（領用到現場）",qty:-1,floor:1},
 "use|":{name:"現場耗用（新品用掉，不追蹤安裝）",floor:-1,total:-1},
 "wuse|":{name:"倉內耗用",qty:-1,total:-1},
 "ret|":{name:"退回倉庫",qty:1,floor:-1},
@@ -208,7 +208,7 @@ function thStats(){if(tab!="home"||!me())return;const c=m.querySelector(".cards"
  m.prepend(c);c.innerHTML=C("c-g","items","品項數",S.items.length,"項")+C("c-o","total","總庫存",sum(i=>TOT(i)),"件",`<div class="ths">${brk}</div>`)+C("c-r","low","低庫存",low,"需補貨","",low?"buyPop()":"V2.statList('low')")+C("c-b","pend","待修",sum(i=>i.pend),"件")+C("c-p","rep","送修中",sum(i=>i.rep),"件");
  [...c.querySelectorAll(".thc")].forEach((e,i)=>{const k=["all","total","low","pend","rep"][i];if(k=="low"&&low)return;e.setAttribute("onclick",`V2.statList('${k}')`);e.setAttribute("role","button");e.setAttribute("tabindex","0");e.onkeydown=ev=>{if(ev.key=="Enter"||ev.key==" "){ev.preventDefault();V2.statList(k)}}})}
 function bigBtns(){if(tab!="home"||!me())return;const B=[["in","in","進貨","入庫/收貨","move(null,'in')","b-in"],["swap","swap","更換","零部件更換","V2.swapForm()","b-sw"],["rsend","rsend","送修","外送維修","V2.rsendPick()","b-rs"],["rback","rback","回廠","回廠檢修","V2.rbackPick()","b-rb"]].filter(b=>can(b[0]));
- const X=[["out","🚚 現場庫存","move(null,'out')"]].filter(b=>can(b[0]));if(can("audit"))X.push(["audit","📜 操作紀錄","V2.auditView()"]);
+ const X=[["out","🚚 倉庫轉現場","move(null,'out')"]].filter(b=>can(b[0]));if(can("audit"))X.push(["audit","📜 操作紀錄","V2.auditView()"]);
  if(B.length){const h=document.createElement("div");h.className="v2qh";h.textContent="快速操作";const d=document.createElement("div");d.className="v2big";d.innerHTML=B.map(b=>`<button class="${b[5]}" onclick="${b[4]}"><span class="qi">${thsvg(b[1])}</span><span class="qt"><b>${b[2]}</b><small>${b[3]}</small></span></button>`).join("");m.prepend(d);m.prepend(h)}
  if(X.length){const x=document.createElement("div");x.className="v2xtra";x.innerHTML=X.map(b=>`<button onclick="${b[2]}">${b[1]}</button>`).join("");const g=m.querySelector(".v2big");if(g)g.after(x);else m.prepend(x)}}
 {const o=window.render;window.render=function(){o.apply(this,arguments);try{thHeader();thNav();thSub();bigBtns();thStats();if(tab=="mach"){const b=document.createElement("button");b.className="btn";b.textContent="🏭 機台與料性（新增機台／料性對照表）";b.onclick=machAdmin;m.prepend(b)}if(tab=="set"){const b=document.createElement("button");b.className="btn";b.textContent="📜 查看操作紀錄（audit）";b.onclick=V2.auditView;m.querySelector("footer")?.before(b)}permSweep(m);steppers(m)}catch(e){console.warn(e)}}}
