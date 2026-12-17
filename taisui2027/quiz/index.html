@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027，你是哪種開局？</title>
+<meta name="description" content="先選生肖，再答 12 題生活題，約 1 分鐘看你的 2027 開局型。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="home">
+  <div class="band"><div class="inner">
+    <p class="kicker">12 題・約 1 分鐘</p>
+    <h1>2027，<br>你是哪種開局？</h1>
+    <p class="sub">先選你的生肖，再答 12 題生活題，約 1 分鐘看結果。</p>
+    <p class="note" id="friend-note"></p>
+    <button class="bigbtn" id="start">開始測</button>
+    <a class="minor" href="../">想查生日流年？從這裡進</a>
+  </div></div>
+  <div class="wrap">
+    <p class="foot" id="birthday">屬文化與心靈參考。</p>
+  </div>
+</section>
+
+<section id="zodiac" hidden>
+  <div class="wrap">
+    <p class="qnum">第一步</p>
+    <h2>你屬什麼生肖？</h2>
+    <div class="zgrid">
+      <button class="zbtn" data-z="鼠">鼠</button><button class="zbtn" data-z="牛">牛</button>
+      <button class="zbtn" data-z="虎">虎</button><button class="zbtn" data-z="兔">兔</button>
+      <button class="zbtn" data-z="龍">龍</button><button class="zbtn" data-z="蛇">蛇</button>
+      <button class="zbtn" data-z="馬">馬</button><button class="zbtn" data-z="羊">羊</button>
+      <button class="zbtn" data-z="猴">猴</button><button class="zbtn" data-z="雞">雞</button>
+      <button class="zbtn" data-z="狗">狗</button><button class="zbtn" data-z="豬">豬</button>
+    </div>
+  </div>
+</section>
+
+<section id="quiz" hidden>
+  <div class="wrap">
+    <p class="qnum" id="qnum"></p>
+    <div class="track"><div id="bar"></div></div>
+    <h2 id="qtext"></h2>
+    <div id="opts"></div>
+    <button class="back" id="back">上一題</button>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <div class="rband"><div class="inner">
+    <p class="rmeta" id="r-meta"></p>
+    <p class="rname" id="r-name"></p>
+    <p class="rline" id="r-line"></p>
+  </div></div>
+  <div class="wrap">
+    <div class="card pair" id="pair" hidden>
+      <h3>雙人合拍卡</h3>
+      <p id="pair-title"></p>
+      <p id="pair-text"></p>
+    </div>
+    <div class="card"><h3>2027 提醒</h3><p id="r-tip"></p></div>
+    <div class="card"><h3>最合拍</h3><p id="r-match"></p></div>
+    <button class="bigbtn sharebtn" id="share">傳給朋友測合拍</button>
+    <button class="bigbtn againbtn" id="again">再測一次</button>
+    <p class="foot">屬文化與心靈參考。想練手感，也可以玩模擬遊戲用虛擬資金試開局，非投資建議。</p>
+  </div>
+</section>
+<script src="quiz.js"></script>
+</body>
+</html>
