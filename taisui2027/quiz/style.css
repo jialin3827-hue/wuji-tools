@@ -34,3 +34,11 @@ h2{font-size:clamp(28px,7vw,40px);font-weight:900;line-height:1.2;margin-bottom:
 .againbtn{background:var(--white);color:var(--black);border:3px solid var(--black)}
 .foot{font-size:14px;color:#444;margin-top:26px;line-height:1.7}
 @media(min-width:900px){.wrap{padding-top:40px}.opt:hover,.zbtn:hover{background:var(--orange)}}
+
+/* 導購 CTA（12/19） */
+.shopcta{background:#1a1a1a;color:#fff;border-radius:18px;padding:22px 18px;margin:28px 0 0;text-align:center}
+.shoptitle{font-weight:900;font-size:18px;margin-bottom:14px;color:#fff}
+.shopbtn{display:inline-block;max-width:100%;background:#FF5A1F;color:#111;font-weight:900;font-size:18px;line-height:1.35;text-decoration:none;padding:14px 22px;border-radius:999px}
+.shopbtn:active{transform:translateY(2px)}
+.shoplink{margin-top:14px;font-size:14px}
+.shoplink a{color:#fff;font-weight:700;text-underline-offset:4px}
