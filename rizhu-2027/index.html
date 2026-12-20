@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 你是哪一日主？十天干免費查詢</title>
+<meta name="description" content="輸入國曆生日，免費查出你的日主天干，看 2027 丁未年的年度關鍵詞、節奏說明與一個小行動。屬文化與心靈參考。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="炭武吉工作室">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="2027 你是哪一日主？十天干免費查詢">
+<meta property="og:description" content="輸入國曆生日，免費查出你的日主，看 2027 丁未年的年度關鍵詞與一個小行動。屬文化與心靈參考。">
+<meta property="og:url" content="https://jialin3827-hue.github.io/wuji-tools/rizhu-2027/">
+<meta property="og:image" content="https://jialin3827-hue.github.io/wuji-tools/rizhu-2027/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2027 你是哪一日主？">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2027 你是哪一日主？十天干免費查詢">
+<meta name="twitter:description" content="輸入國曆生日，免費查出你的日主，看 2027 丁未年的年度關鍵詞與一個小行動。屬文化與心靈參考。">
+<meta name="twitter:image" content="https://jialin3827-hue.github.io/wuji-tools/rizhu-2027/og.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#161616;--panel:#1f1f1f;--orange:#FF5A1F;--gold:#F2C14E;--white:#fff;--line:#3a3a3a;--muted:#cfcfcf}
+html,body{background:var(--bg);color:var(--white)}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.65;overflow-x:hidden}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+.kicker{display:inline-block;background:var(--orange);color:#111;font-weight:900;font-size:14px;letter-spacing:.12em;padding:4px 14px;border-radius:999px}
+h1{font-size:clamp(36px,9.5vw,68px);font-weight:900;line-height:1.12;letter-spacing:-.01em;margin:16px 0 14px}
+.intro{color:var(--muted);font-size:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 16px;margin-top:24px}
+label{display:block;font-weight:800;font-size:14px;margin-bottom:6px;color:var(--gold)}
+.row{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}
+select{width:100%;min-height:50px;padding:10px 12px;font-size:18px;font-weight:700;font-family:inherit;background:#0f0f0f;color:var(--white);border:2px solid var(--line);border-radius:12px}
+select:focus{outline:none;border-color:var(--orange)}
+.btn{display:block;width:100%;min-height:56px;margin-top:16px;background:var(--orange);color:#111;border:0;border-radius:999px;font-size:20px;font-weight:900;font-family:inherit;cursor:pointer;text-align:center;text-decoration:none;padding:14px 18px;line-height:1.35}
+.btn:active{transform:translateY(2px)}
+.btn2{background:transparent;color:var(--white);border:2px solid var(--white)}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
+.err{color:var(--orange);font-weight:800;margin-top:10px;display:none}
+.alt{margin-top:22px}
+.alt p{font-size:14px;color:var(--muted);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:transparent;color:var(--white);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}
+.chip:hover{border-color:var(--orange)}
+.hidden{display:none}
+#result{margin-top:8px}
+.dm{font-size:clamp(40px,11vw,72px);font-weight:900;line-height:1.1;margin:14px 0 6px}
+.dm small{font-size:.45em;color:var(--muted);font-weight:700;margin-left:8px}
+.kw{display:inline-block;background:var(--orange);color:#111;font-weight:900;font-size:clamp(22px,6vw,32px);padding:6px 20px;border-radius:999px;margin:8px 0 18px}
+.sec{border-top:1px solid var(--line);padding:16px 0}
+.sec h3{font-size:14px;letter-spacing:.14em;color:var(--gold);margin-bottom:6px}
+.sec p{font-size:18px}
+.quote{font-size:clamp(22px,6vw,30px);font-weight:900;line-height:1.35}
+.quote::before{content:"「";color:var(--gold)}
+.quote::after{content:"」";color:var(--gold)}
+.act p::before{content:"■ ";color:var(--gold);font-size:12px;vertical-align:middle}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.btns .btn{margin-top:0}
+.msg{font-size:14px;color:var(--gold);margin-top:8px;min-height:20px}
+.close{color:var(--muted);margin:22px 0 0;font-size:16px}
+.shop{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 16px;margin-top:28px;text-align:center}
+.shop .links{margin-top:14px;font-size:15px}
+.shop a.t{color:var(--white);font-weight:700;text-underline-offset:4px}
+.again{margin-top:18px;text-align:center}
+.again button{background:none;border:0;color:var(--white);font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit}
+.foot{font-size:13px;color:var(--muted);margin-top:28px;text-align:center}
+@media(max-width:420px){.btns{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="kicker">2027 丁未年・免費查詢</span>
+  <h1>你是哪一日主？</h1>
+
+  <section id="form">
+    <p class="intro">測完日主，先別急著替自己下結論。2027 是丁未年，火和土的氣比較旺，事情容易熱起來，也容易一件接一件堆上來。重點不是拚誰跑得快，而是看你的力氣花在哪裡，又要在哪裡慢慢收回來。下面十種日主，不用全看，找到自己的那一段，讀完就好。覺得被講中，也不用急著改變全部生活，先挑一個小地方調整，日子就會比較順手。</p>
+    <div class="box">
+      <div class="row">
+        <div><label for="y">出生年（國曆）</label><select id="y"></select></div>
+        <div><label for="m">月</label><select id="m"></select></div>
+        <div><label for="d">日</label><select id="d"></select></div>
+      </div>
+      <button class="btn" id="go" type="button">查我的日主</button>
+      <p class="err" id="err">請選擇完整且正確的出生年月日。</p>
+      <p class="hint">以國曆生日計算日主，若出生在晚間 23:00 後可能跨日</p>
+    </div>
+    <div class="alt">
+      <p>已經知道自己的日主？直接點選：</p>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <section id="result" class="hidden" aria-live="polite">
+    <p class="dm"><span id="rDm"></span><small id="rMeta"></small></p>
+    <p style="font-size:14px;letter-spacing:.14em;color:var(--gold);font-weight:800">2027 年度關鍵詞</p>
+    <div><span class="kw" id="rKw"></span></div>
+    <div class="sec"><h3>丁未火土年節奏說明</h3><p id="rDesc"></p></div>
+    <div class="sec"><h3>結果卡一句話</h3><p class="quote" id="rQuote"></p></div>
+    <div class="sec act"><h3>給自己的一個小行動</h3><p id="rAct"></p></div>
+    <div class="btns">
+      <button class="btn" id="dl" type="button">存下這張結果卡</button>
+      <button class="btn btn2" id="share" type="button">傳給朋友測日主</button>
+    </div>
+    <p class="msg" id="msg"></p>
+    <p class="close">看完自己的那一段，先不用急著做全部。把結果卡存下來，挑一句最有感覺的話，放在手機桌面或記事本裡。這一年如果又忙到忘記休息，拿出來看一眼就好。提醒不用多，一句夠用，剩下的日子慢慢過、慢慢調整，就很好。</p>
+    <div class="shop">
+      <a class="btn" id="cta" href="https://portaly.cc/tanwuji/product/QfEWvxaP4xPFDKut4oEI?utm_source=wuji-tools&amp;utm_medium=rizhu2027&amp;utm_campaign=solstice2027" target="_blank" rel="noopener">看我的逐月行動指南</a>
+      <p class="hint">冬至到立春 45 天換年安心整理包（NT$79）</p>
+      <p class="links"><a class="t" href="https://portaly.cc/tanwuji?utm_source=wuji-tools&amp;utm_medium=rizhu2027&amp;utm_campaign=solstice2027" target="_blank" rel="noopener">看 Portaly 店舖全系列</a>　·　<a class="t" href="../taisui2027/quiz/">2027 開局測驗</a></p>
+    </div>
+    <p class="again"><button id="again" type="button">重新查詢</button></p>
+  </section>
+
+  <p class="foot">本卡屬文化與心靈參考，非投資或醫療建議。</p>
+</main>
+<canvas id="cv" width="1080" height="1350" class="hidden"></canvas>
+<script>
+"use strict";
+const GAN = "甲乙丙丁戊己庚辛壬癸";
+const ZHI = "子丑寅卯辰巳午未申酉戌亥";
+const WX = ["木","木","火","火","土","土","金","金","水","水"];
+// M015 定稿（周映君 2026-12-20 審核通過）
+const DATA = {
+"甲":{kw:"先收尾再開新",desc:"甲木像大樹，遇到旺火，想法和表現欲會變多，手邊的專案也容易開好幾個。土氣重，又會把責任和現實考量推到你面前。2027 先把舊事收尾，新的再開，力氣才不會散掉。",quote:"我不是沒力氣，是開太多頭。",act:"每週只留一件最重要的事，先做完。"},
+"乙":{kw:"柔軟有邊界",desc:"乙木像藤蔓，擅長配合，也容易被別人的節奏牽著走。火土旺的時候，邀約、人情和臨時請求會變多，心裡明明累了，嘴上還說好。留一點空白給自己，柔軟才不會變成委屈。",quote:"我可以幫忙，但不必全都答應。",act:"答應前先停三秒，看行事曆再回。"},
+"丙":{kw:"熱情先落地",desc:"丙火本來就亮，遇到丁未，行動力更強，想到就想馬上做。好處是帶得動氣氛，麻煩是衝太快，細節還沒跟上。把熱情放進一件能完成的小事裡，成果會比到處點火更實在。",quote:"我的熱情，值得一個好落點。",act:"新想法先寫下來，隔天再決定做不做。"},
+"丁":{kw:"小火穩穩亮",desc:"丁火像燈火，靠專注和細膩發光。2027 同氣的火更旺，你會更想把事情做到好，也容易拿自己跟別人比。別追著每一陣風跑，守住自己的節奏，小火一樣能照亮一整間房。",quote:"不用最亮，穩穩亮就很好。",act:"每天留半小時，只做一件喜歡的事。"},
+"戊":{kw:"別全扛在肩",desc:"戊土像山，習慣把責任往自己身上放。火生土、土又重，2027 找你幫忙、請你收尾的事可能變多。你不是不能扛，是不能什麼都扛。先分清楚哪些是你的，肩膀才有力氣走遠。",quote:"我很可靠，但我也需要休息。",act:"這週把一件事交出去，不用自己收尾。"},
+"己":{kw:"照顧先分工",desc:"己土像田地，最會照顧人，也最容易把別人的情緒一起吸收。火土旺時，家裡和工作裡的雜事會變多，你可能邊做邊累。照顧別人之前先分工，田地也要輪休，收成才會好。",quote:"我先照顧自己，才有力氣照顧人。",act:"列出三件雜事，請家人或同事分一件。"},
+"庚":{kw:"磨利不硬撐",desc:"庚金像刀劍，火來是鍛鍊，也是考驗。2027 標準會變高，別人對你的要求多，你對自己更嚴。磨利是好事，但不用硬撐到鈍掉。該學的新工具就學，該放下的舊方法就放下。",quote:"被磨過的我，會比以前更利。",act:"挑一個卡住的流程，找人一起改順。"},
+"辛":{kw:"精緻要降溫",desc:"辛金像珠玉，細膩、講究，也對氣氛很敏感。火土旺的時候，環境變吵、節奏變快，你容易覺得煩，又怪自己不夠好。先降溫再判斷，留一點安靜給自己，精緻才不會變成緊繃。",quote:"我不是難搞，我只是需要安靜。",act:"忙完後留十分鐘，不看訊息不回話。"},
+"壬":{kw:"水流要有岸",desc:"壬水像大河，機會來時跑得快，責任來時也躲不掉。火是你的財氣方向，土是規矩和壓力，2027 兩邊一起到。給水流一個岸，訂好規則和先後順序，衝勁才會變成真正的進展。",quote:"機會和責任，今年一起來找我。",act:"把想做的事排順序，一次只推一件。"},
+"癸":{kw:"先補水再走",desc:"癸水像雨露，直覺細，也容易被環境耗掉。火土旺時，天氣像一直很熱，你的體力和耐心都會蒸發得比較快。先補水、補睡眠、補安靜，再談下一步，慢慢走反而走得比較遠。",quote:"我先把自己養好，再往前走。",act:"今晚提早半小時放下手機，好好睡。"}
+};
+
+// 儒略日（格里曆），錨點：2000-01-01 = JDN 2451545 = 戊午日
+function jdn(y, m, d) {
+  const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+}
+function isLeap(y){ return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+function daysIn(y, m){ return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+function isValidDate(y, m, d){
+  return Number.isInteger(y) && Number.isInteger(m) && Number.isInteger(d) && y >= 1900 && y <= 2026 && m >= 1 && m <= 12 && d >= 1 && d <= daysIn(y, m);
+}
+// index = (JDN + 49) mod 60；1949-10-01 甲子日
+function pillar(y, m, d){
+  const i = ((jdn(y, m, d) + 49) % 60 + 60) % 60;
+  return { index: i, gan: GAN[i % 10], zhi: ZHI[i % 12], ganzhi: GAN[i % 10] + ZHI[i % 12] };
+}
+
+const $ = (id) => document.getElementById(id);
+const ySel = $("y"), mSel = $("m"), dSel = $("d");
+function opt(v, t){ const o = document.createElement("option"); o.value = v; o.textContent = t; return o; }
+ySel.appendChild(opt("", "年")); for (let y = 2026; y >= 1900; y--) ySel.appendChild(opt(y, y));
+mSel.appendChild(opt("", "月")); for (let m = 1; m <= 12; m++) mSel.appendChild(opt(m, m));
+function fillDays(){
+  const keep = +dSel.value, y = +ySel.value || 2000, m = +mSel.value || 1, n = daysIn(y, m);
+  dSel.innerHTML = ""; dSel.appendChild(opt("", "日"));
+  for (let d = 1; d <= n; d++) dSel.appendChild(opt(d, d));
+  if (keep && keep <= n) dSel.value = keep;
+}
+fillDays();
+ySel.addEventListener("change", fillDays); mSel.addEventListener("change", fillDays);
+
+const chips = $("chips");
+for (let i = 0; i < 10; i++) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "chip";
+  b.textContent = GAN[i] + WX[i]; b.dataset.i = i;
+  b.addEventListener("click", () => show(i, null, true));
+  chips.appendChild(b);
+}
+
+let cur = null;
+function setUrl(params){
+  try { history.replaceState(null, "", location.pathname + (params ? "?" + params : "")); } catch (e) {}
+}
+function show(i, meta, push){
+  const g = GAN[i], t = DATA[g];
+  cur = i;
+  $("rDm").textContent = g + WX[i] + "日主";
+  $("rMeta").textContent = meta || "";
+  $("rKw").textContent = t.kw; $("rDesc").textContent = t.desc;
+  $("rQuote").textContent = t.quote; $("rAct").textContent = t.act;
+  $("msg").textContent = "";
+  $("form").classList.add("hidden"); $("result").classList.remove("hidden");
+  document.title = g + WX[i] + "日主｜2027 你是哪一日主？";
+  if (push) setUrl("dm=" + encodeURIComponent(g));
+  window.scrollTo(0, 0);
+}
+function fromQuery(){
+  const q = new URLSearchParams(location.search);
+  const dm = q.get("dm"), s = q.get("s");
+  if (dm) { const i = GAN.indexOf(dm.trim().charAt(0)); if (i >= 0) { show(i, "", false); return; } }
+  if (s !== null && /^\d$/.test(s)) { show(+s, "", false); }
+}
+$("go").addEventListener("click", () => {
+  const y = +ySel.value, m = +mSel.value, d = +dSel.value;
+  if (!ySel.value || !mSel.value || !dSel.value || !isValidDate(y, m, d)) { $("err").style.display = "block"; return; }
+  $("err").style.display = "none";
+  const p = pillar(y, m, d);
+  show(p.index % 10, "（" + y + "/" + m + "/" + d + "・日柱" + p.ganzhi + "）", true);
+});
+$("again").addEventListener("click", () => {
+  $("result").classList.add("hidden"); $("form").classList.remove("hidden");
+  document.title = "2027 你是哪一日主？十天干免費查詢"; setUrl(""); window.scrollTo(0, 0);
+});
+
+function shareUrl(){ return location.origin + location.pathname + "?dm=" + encodeURIComponent(GAN[cur]); }
+$("share").addEventListener("click", async () => {
+  const url = shareUrl(), g = GAN[cur];
+  const text = "我是" + g + WX[cur] + "日主，2027 的關鍵詞是「" + DATA[g].kw + "」。你是哪一日主？";
+  if (navigator.share) { try { await navigator.share({ title: "2027 你是哪一日主？", text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text + " " + url); $("msg").textContent = "連結已複製，可以貼給朋友了。"; }
+  catch (e) { window.prompt("複製這個連結傳給朋友：", url); }
+});
+
+function wrap(ctx, text, x, y, maxW, lh){
+  let line = "";
+  for (const ch of text) {
+    if (ctx.measureText(line + ch).width > maxW && line && !"」』）。，、！？".includes(ch)) { ctx.fillText(line, x, y); line = ch; y += lh; }
+    else line += ch;
+  }
+  if (line) { ctx.fillText(line, x, y); y += lh; }
+  return y;
+}
+function pill(ctx, text, x, y, font, padX, h){
+  ctx.font = font; const w = ctx.measureText(text).width + padX * 2;
+  ctx.fillStyle = "#FF5A1F"; ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, h / 2); else ctx.rect(x, y, w, h);
+  ctx.fill(); ctx.fillStyle = "#111"; ctx.textBaseline = "middle";
+  ctx.fillText(text, x + padX, y + h / 2 + 2); ctx.textBaseline = "alphabetic";
+  return w;
+}
+async function drawCard(){
+  const cv = $("cv"), ctx = cv.getContext("2d"), g = GAN[cur], t = DATA[g];
+  const F = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  try { await document.fonts.ready; } catch (e) {}
+  ctx.fillStyle = "#161616"; ctx.fillRect(0, 0, 1080, 1350);
+  ctx.strokeStyle = "#3a3a3a"; ctx.lineWidth = 3; ctx.strokeRect(40, 40, 1000, 1270);
+  pill(ctx, "2027 丁未年・你是哪一日主？", 90, 90, "900 36px " + F, 28, 64);
+  ctx.fillStyle = "#fff"; ctx.font = "900 150px " + F; ctx.fillText(g + WX[cur] + "日主", 90, 360);
+  ctx.fillStyle = "#F2C14E"; ctx.font = "800 34px " + F; ctx.fillText("2027 年度關鍵詞", 90, 450);
+  pill(ctx, t.kw, 90, 475, "900 76px " + F, 44, 116);
+  let y = 700;
+  ctx.fillStyle = "#F2C14E"; ctx.font = "800 32px " + F; ctx.fillText("結果卡一句話", 90, y); y += 80;
+  ctx.fillStyle = "#fff"; ctx.font = "900 60px " + F; y = wrap(ctx, "「" + t.quote + "」", 90, y, 900, 84);
+  y += 40;
+  ctx.fillStyle = "#F2C14E"; ctx.font = "800 32px " + F; ctx.fillText("給自己的一個小行動", 90, y); y += 66;
+  ctx.fillStyle = "#F2C14E"; ctx.fillRect(92, y - 30, 18, 18);
+  ctx.fillStyle = "#fff"; ctx.font = "700 44px " + F; wrap(ctx, t.act, 130, y, 860, 62);
+  ctx.fillStyle = "#cfcfcf"; ctx.font = "600 28px " + F;
+  ctx.fillText("本卡屬文化與心靈參考，非投資或醫療建議。", 90, 1230);
+  ctx.fillStyle = "#F2C14E"; ctx.font = "700 28px " + F;
+  ctx.fillText("jialin3827-hue.github.io/wuji-tools/rizhu-2027/", 90, 1278);
+  return cv;
+}
+$("dl").addEventListener("click", async () => {
+  const cv = await drawCard(), name = "2027日主結果卡-" + GAN[cur] + WX[cur] + ".png";
+  cv.toBlob(async (blob) => {
+    if (!blob) { $("msg").textContent = "產生圖片失敗，請改用截圖。"; return; }
+    const file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android/i.test(navigator.userAgent)) {
+      try { await navigator.share({ files: [file], title: name }); $("msg").textContent = "已開啟分享，可選擇儲存圖片。"; return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $("msg").textContent = "結果卡已下載（1080×1350）。若沒有自動下載，請長按圖片儲存。";
+  }, "image/png");
+});
+window.RZ = { jdn, pillar, isValidDate, DATA, drawCard };
+fromQuery();
+</script>
+<script data-goatcounter="https://wujitycoon.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
