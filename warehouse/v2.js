@@ -188,7 +188,7 @@ V2.statClose=()=>{_stFrom=null;closeM()};
 {const o=window.detail;window.detail=function(id){const from=_stFrom;o.apply(this,arguments);if(!from)return;
  try{const s=document.getElementById("sh");const bar=document.createElement("div");bar.className="stback";
   bar.innerHTML=`<button class="pill" type="button" onclick="${from=="buylow"?"V2.statClose();buyPop()":`V2.statList('${from}')`}">‹ 返回清單</button><button class="pill" type="button" onclick="V2.statClose()">✕ 關閉</button>`;
-  s.prepend(bar);s.querySelectorAll("button").forEach(b=>{if(b.closest(".stback"))return;const oc=(b.getAttribute("onclick")||"").trim();if(/^(need|needA)\(/.test(oc))b.style.display="none"});
+  s.prepend(bar);s.querySelectorAll("button").forEach(b=>{if(b.closest(".stback"))return;const oc=(b.getAttribute("onclick")||"").trim();if(/^(need|needA)\(/.test(oc)&&!b.dataset.scraptop)b.style.display="none"});
  }catch(e){}}}
 {const o=window.closeM;window.closeM=function(){_stFrom=null;return o.apply(this,arguments)}}
 function thHeader(){const hd=document.querySelector("header");if(!hd||hd.dataset.th)return;hd.dataset.th=1;
