@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23161616%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2720%27 fill=%27%23FF5A1F%27/%3E%3C/svg%3E">
 <title>2027 你是哪一日主？十天干免費查詢</title>
 <meta name="description" content="輸入國曆生日，免費查出你的日主天干，看 2027 丁未年的年度關鍵詞、節奏說明與一個小行動。屬文化與心靈參考。">
 <meta property="og:type" content="website">
@@ -35,19 +36,20 @@ select{width:100%;min-height:50px;padding:10px 12px;font-size:18px;font-weight:7
 select:focus{outline:none;border-color:var(--orange)}
 .btn{display:block;width:100%;min-height:56px;margin-top:16px;background:var(--orange);color:#111;border:0;border-radius:999px;font-size:20px;font-weight:900;font-family:inherit;cursor:pointer;text-align:center;text-decoration:none;padding:14px 18px;line-height:1.35}
 .btn:active{transform:translateY(2px)}
-.btn2{background:transparent;color:var(--white);border:2px solid var(--white)}
+.btn2{background:#1f1f1f;color:var(--white);border:2px solid var(--white)}
 .hint{font-size:13px;color:var(--muted);margin-top:10px}
 .err{color:var(--orange);font-weight:800;margin-top:10px;display:none}
 .alt{margin-top:22px}
 .alt p{font-size:14px;color:var(--muted);margin-bottom:8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:transparent;color:var(--white);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.chip{background:transparent;color:var(--white);border:1px solid var(--line);border-radius:999px;padding:6px 4px;min-height:44px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}
+@media(min-width:600px){.chips{display:flex;flex-wrap:wrap}.chip{padding:6px 14px}}
 .chip:hover{border-color:var(--orange)}
 .hidden{display:none}
 #result{margin-top:8px}
 .dm{font-size:clamp(40px,11vw,72px);font-weight:900;line-height:1.1;margin:14px 0 6px}
-.dm small{font-size:.45em;color:var(--muted);font-weight:700;margin-left:8px}
-.kw{display:inline-block;background:var(--orange);color:#111;font-weight:900;font-size:clamp(22px,6vw,32px);padding:6px 20px;border-radius:999px;margin:8px 0 18px}
+.dm small{display:block;font-size:16px;color:var(--muted);font-weight:700;margin:4px 0 0;white-space:nowrap}
+.kw{display:inline-block;background:#1f1f1f;color:var(--orange);border:2px solid var(--orange);font-weight:900;font-size:clamp(22px,6vw,32px);padding:6px 20px;border-radius:999px;margin:8px 0 18px}
 .sec{border-top:1px solid var(--line);padding:16px 0}
 .sec h3{font-size:14px;letter-spacing:.14em;color:var(--gold);margin-bottom:6px}
 .sec p{font-size:18px}
@@ -58,12 +60,16 @@ select:focus{outline:none;border-color:var(--orange)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .btns .btn{margin-top:0}
 .msg{font-size:14px;color:var(--gold);margin-top:8px;min-height:20px}
-.close{color:var(--muted);margin:22px 0 0;font-size:16px}
-.shop{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 16px;margin-top:28px;text-align:center}
-.shop .links{margin-top:14px;font-size:15px}
-.shop a.t{color:var(--white);font-weight:700;text-underline-offset:4px}
+.close{color:var(--muted);margin:14px 0 0;font-size:16px}
+.shop{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 16px;margin-top:18px;text-align:center}
+.bridge{color:var(--white);font-size:16px;font-weight:700;margin-bottom:12px}
+@media(min-width:600px){.mbr{display:none}}
+#cta{font-size:clamp(16px,4.3vw,18px);white-space:nowrap;padding:14px 10px}
+.more{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;margin-top:18px;font-size:15px}
+.more a.t{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;color:var(--white);font-weight:700;text-underline-offset:4px}
+.more .dot{color:var(--muted)}
 .again{margin-top:18px;text-align:center}
-.again button{background:none;border:0;color:var(--white);font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit}
+.again button{background:none;border:0;color:var(--white);font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit;min-height:44px;min-width:88px;padding:8px 16px}
 .foot{font-size:13px;color:var(--muted);margin-top:28px;text-align:center}
 @media(max-width:420px){.btns{grid-template-columns:1fr}}
 </style>
@@ -99,17 +105,18 @@ select:focus{outline:none;border-color:var(--orange)}
     <div class="sec"><h3>結果卡一句話</h3><p class="quote" id="rQuote"></p></div>
     <div class="sec act"><h3>給自己的一個小行動</h3><p id="rAct"></p></div>
     <div class="btns">
-      <button class="btn" id="dl" type="button">存下這張結果卡</button>
+      <button class="btn btn2" id="dl" type="button">存下這張結果卡</button>
       <button class="btn btn2" id="share" type="button">傳給朋友測日主</button>
     </div>
     <p class="msg" id="msg"></p>
-    <p class="close">看完自己的那一段，先不用急著做全部。把結果卡存下來，挑一句最有感覺的話，放在手機桌面或記事本裡。這一年如果又忙到忘記休息，拿出來看一眼就好。提醒不用多，一句夠用，剩下的日子慢慢過、慢慢調整，就很好。</p>
+    <p class="close">挑一句最有感覺的話存下來，忙到忘記休息時，拿出來看一眼就好。</p>
     <div class="shop">
-      <a class="btn" id="cta" href="https://portaly.cc/tanwuji/product/NbBBmlzXMX5G9bFMXVBt?utm_source=wuji-tools&amp;utm_medium=rizhu2027&amp;utm_campaign=tiangan2027" target="_blank" rel="noopener">看我的日主 2027 逐月行動卡</a>
+      <p class="bridge">知道年度關鍵詞還不夠，<br class="mbr">想知道每個月何時該推、何時該收？</p>
+      <a class="btn" id="cta" href="https://portaly.cc/tanwuji/product/NbBBmlzXMX5G9bFMXVBt?utm_source=wuji-tools&amp;utm_medium=rizhu2027&amp;utm_campaign=tiangan2027" target="_blank" rel="noopener">看 2027 逐月行動卡｜NT$99</a>
       <p class="hint">2027 十天干行動卡＋節氣月行事曆（NT$99）</p>
-      <p class="links"><a class="t" href="https://portaly.cc/tanwuji?utm_source=wuji-tools&amp;utm_medium=rizhu2027&amp;utm_campaign=solstice2027" target="_blank" rel="noopener">看 Portaly 店舖全系列</a>　·　<a class="t" href="../taisui2027/quiz/">2027 開局測驗</a></p>
     </div>
     <p class="again"><button id="again" type="button">重新查詢</button></p>
+    <p class="more"><a class="t" href="https://portaly.cc/tanwuji?utm_source=wuji-tools&amp;utm_medium=rizhu2027&amp;utm_campaign=solstice2027" target="_blank" rel="noopener">看 Portaly 店舖全系列</a><span class="dot">·</span><a class="t" href="../taisui2027/quiz/">2027 開局測驗</a></p>
   </section>
 
   <p class="foot">本卡屬文化與心靈參考，非投資或醫療建議。</p>
