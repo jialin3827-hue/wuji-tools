@@ -179,7 +179,7 @@ hr{border:0;border-top:3px solid var(--line);margin:1rem 0}
     <a class="btn gold" href="https://portaly.cc/tanwuji/product/NbBBmlzXMX5G9bFMXVBt?utm_source=wuji-tools&amp;utm_medium=taisui2027&amp;utm_campaign=tiangan2027" target="_blank" rel="noopener" data-goatcounter-click="event/cta-portaly-tiangan" data-goatcounter-title="天干區十天干行動卡CTA">2027 十天干行動卡＋節氣月行事曆 NT$99</a>
     <a class="btn secondary" href="https://portaly.cc/tanwuji?utm_source=wuji-tools&amp;utm_medium=taisui2027&amp;utm_campaign=solstice2027&amp;utm_content=tiangan" target="_blank" rel="noopener" data-goatcounter-click="event/cta-portaly-shop-tiangan">看全系列台幣商品（好日子速查卡 NT$60 等）</a>
     <p class="hint" style="font-weight:400">海外讀者（美金）：<a href="https://payhip.com/b/Y04Pi?utm_source=wuji-tools&amp;utm_medium=taisui2027&amp;utm_campaign=solstice2027" target="_blank" rel="noopener" style="font-weight:700">45-day pack on Payhip (US$2.99)</a></p>
-    <p class="hint">僅供參考、不保證功效</p>
+    <p class="hint">屬文化與心靈參考</p>
   </section>
 
   <section class="card">
@@ -429,7 +429,7 @@ function buildICS(){
     ['20270930','九月初一'],['20271029','十月初一'],['20271128','十一月初一'],['20271228','十二月初一']
   ];
   for(const [d,name] of months){
-    events.push({d, summary:`農曆${name}・留意月份提醒`, desc:'打開你的白話行動卡，看當月一句提醒。內容僅供參考與心安提醒，不保證任何效果。'});
+    events.push({d, summary:`農曆${name}・留意月份提醒`, desc:'打開你的白話行動卡，看當月一句提醒。屬文化與心靈參考。'});
   }
   let out='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TanWuji//Taisui2027//ZH-TW\r\nCALSCALE:GREGORIAN\r\n';
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z');
@@ -750,7 +750,7 @@ function renderMonthTip(gan, lateGan){
     const typ=CARDS[lateGan].type;
     if(alt) html+=`<p class="note">若採早子時換日（${esc(typ)}）：${esc(alt)}</p>`;
   }
-  html+=`<p class="hint">免費試讀，完整 12 個月見即將上架的天干財運行動卡。</p></div>`;
+  html+=`<p class="hint">免費試讀，完整 12 個月請點下方「2027 十天干行動卡＋節氣月行事曆」查看。</p></div>`;
   return html;
 }
 
