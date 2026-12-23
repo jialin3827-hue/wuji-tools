@@ -184,6 +184,13 @@ label{font-size:12px;color:var(--mu)}
  .mp-r .mp-b{flex-direction:column;gap:3px;justify-content:flex-start;padding-top:5px}
  .mp-b .tx{display:flex;flex-direction:column;align-items:center;gap:1px}
 }
+<style>
+#whSortBar{display:flex;align-items:center;gap:8px;min-height:0;margin:6px 2px 0;font-size:12px;color:var(--mu)}#whSortBar:empty{display:none}#whSortBar .wh-reset{font-size:12px;padding:3px 10px;border-radius:12px}
+#ls .wh-hint{font-size:12px;color:var(--mu);margin:6px 2px 0;opacity:.8}
+#ls .row.wh-dragging{outline:2px solid #FF5A1F!important;outline-offset:0;transform:scale(1.02);box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 18px rgba(255,90,31,.45)!important;transition:none!important;opacity:.97}
+#ls .wh-ph{margin:6px 0;border:2px dashed #FF5A1F;border-radius:16px;background:rgba(255,90,31,.08);box-sizing:border-box}
+body.wh-drag-on,body.wh-drag-on *{user-select:none!important;-webkit-user-select:none!important}
+body.wh-drag-on #ls .row{-webkit-touch-callout:none}
 </style></head><body>
 <header><span class="logo">📦 花壇備品倉儲</span><span class="sp"></span><button class="pill" id="lockBtn" onclick="logout()">登出</button></header>
 <div id="lg" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px"><form id="lf" style="width:100%;max-width:360px" autocomplete="on"><div class="logo" style="font-size:24px;text-align:center">📦 花壇備品倉儲</div><div class="lk" style="text-align:center;margin:6px 0 18px">僅限授權人員登入</div><label for="lu">帳號</label><input id="lu" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" autofocus><label for="lp">密碼</label><input id="lp" name="password" type="password" autocomplete="current-password" inputmode="numeric" lang="en"><button class="btn ac" id="lb" type="submit">登入</button><div class="lk" style="text-align:center;margin-top:12px">內部備品管理，非正式 ERP・前端簡易登入，非企業級資安<br>電腦請用英文／數字鍵盤輸入密碼</div></form></div>
@@ -237,14 +244,14 @@ if(tab=="home"){const low=S.items.filter(i=>TOT(i)<=i.safety);o=`<div class="car
  if(scrapN){o+=`<div class="row" onclick="tab='scrap';sm='all';si='all';render()"><div class="t"><b>🗑 累計報廢 ${scrapN}</b><div class="s">查看報廢紀錄與匯出 ›</div></div><div class="q">›</div></div>`}
  for(const c in CATN){const it=S.items.filter(i=>i.category==c);o+=`<div class="row catr" onclick="cat='${c}';tab='inv';render()"><div class="t"><b>${CATN[c]}</b><div class="s">${it.length} 項・待採購 <span class="${it.filter(LOWI).length?"low":""}">${it.filter(LOWI).length}</span>${(()=>{const p=it.reduce((a,i)=>a+(i.pend||0),0),r=it.reduce((a,i)=>a+(i.rep||0),0);return (p?"・⏳待修 "+p:"")+(r?"・🛠送修中 "+r:"")})()}</div></div><div class="q">›</div></div>`}
  o+=`<h3>🛒 待採購清單（總庫存 ≤ 最低庫存）</h3>`+low.map(row).join("")+`<h3>最近進出</h3>`+(aliveLog().slice(-5).reverse().map(logRow).join("")||`<div class="s lk">尚無紀錄</div>`)}
-if(tab=="inv"){o=`<input placeholder="🔍 搜尋名稱、規格、編號、位置" value="${esc(q)}" oninput="q=this.value;window.list()"><div class="seg">${[["all","全部"],["切粒機","切粒機"],["押出機","押出機"],["其他","其他"],["pend","⏳待修"],["rep","🛠送修中"]].map(([k,v])=>`<button class="pill ${cat==k?"on":""}" onclick="cat='${k}';render()">${v}</button>`).join("")}</div><button class="btn ac" onclick="needA(()=>edit())">＋ 新增品項</button><div id="ls"></div>`}
+if(tab=="inv"){o=`<input placeholder="🔍 搜尋名稱、規格、編號、位置" value="${esc(q)}" oninput="q=this.value;window.list()"><div class="seg">${[["all","全部"],["切粒機","切粒機"],["押出機","押出機"],["其他","其他"],["pend","⏳待修"],["rep","🛠送修中"]].map(([k,v])=>`<button class="pill ${cat==k?"on":""}" onclick="cat='${k}';render()">${v}</button>`).join("")}</div><button class="btn ac" onclick="needA(()=>edit())">＋ 新增品項</button><div id="whSortBar" class="wh-sortbar"></div><div id="ls"></div>`}
 if(tab=="mach"){o=machPage()}
 if(tab=="log"){o=`<button class="btn ac" onclick="need(()=>move())">＋ 登記進貨／倉庫轉現場</button><h3>進出紀錄</h3>`+(aliveLog().slice().reverse().map(logRow).join("")||`<div class="lk">尚無紀錄</div>`)}
 if(tab=="hist"){const ms=machNames(),hs=(S.hist||[]).filter(x=>hm=="all"||machSame(x.machine,hm)).sort((a,b)=>(b.date+b.t).localeCompare(a.date+a.t));o=`<button class="btn ac" onclick="need(()=>hEdit())">＋ 新增維修履歷</button><label>篩選機台</label><select onchange="hm=this.value;render()"><option value="all">全部機台</option>${ms.map(x=>`<option ${machSame(hm,x)||hm==x?"selected":""}>${esc(x)}</option>`).join("")}</select><div class="lk">共 ${hs.length} 筆${hm!="all"?"・"+esc(hm)+"：拆換 "+hs.filter(x=>x.action=="拆換").length+"・送修 "+hs.filter(x=>x.action=="送修").length+"・回裝 "+hs.filter(x=>x.action=="回裝").length:""}</div>`+(hs.map(hRow).join("")||`<div class="lk">尚無履歷</div>`)}
 if(tab=="scrap"){const logs=scrapList();const months=[...new Set(logsAllScrap().map(scrapMonth).filter(Boolean))].sort().reverse();const items=S.items.filter(i=>(i.scrap||0)>0||logsAllScrap().some(l=>l.id==i.id));o=`<div class="two"><button class="btn ac" onclick="need(()=>scrapPick())">＋ 登記報廢</button><button class="btn" onclick="scrapCSV()">⬇ 匯出 CSV</button></div><div class="two"><div><label>月份</label><select onchange="sm=this.value;render()"><option value="all">全部月份</option>${months.map(x=>`<option value="${x}" ${sm==x?"selected":""}>${x}</option>`).join("")}</select></div><div><label>品項</label><select onchange="si=this.value;render()"><option value="all">全部品項</option>${items.map(i=>`<option value="${i.id}" ${si==i.id?"selected":""}>${esc(label(i))}</option>`).join("")}</select></div></div><div class="lk">共 ${logs.length} 筆${sm!="all"?"・"+esc(sm):""}${si!="all"?"・"+esc(label(find(si)||{name:si})):""}</div>`+(logs.slice().reverse().map(logRow).join("")||`<div class="lk">尚無報廢紀錄</div>`)}
 if(tab=="set"){o=`<h3>主檔</h3><button class="btn" onclick="vendors()">🏭 進貨廠商管理（${(S.vendors||[]).length}）</button><h3>帳號</h3><div class="lk">目前：${esc(me()?.u)}（${RN[me()?.role]}）。管理員：全部權限；進貨管理：進出貨、廠商、進貨時新增品項；檢視者：只能瀏覽。<br>帳密存在本機瀏覽器（雜湊），屬前端簡易登入，非企業級資安。</div><button class="btn" onclick="chPw()">變更我的密碼</button>${isAdmin()?`<button class="btn" onclick="chPin()">管理帳號（新增／改密碼／刪除）</button>`:""}<button class="btn" onclick="logout()">登出</button><button class="btn" onclick="exp()">匯出備份 JSON</button>${isAdmin()?`<button class="btn dg" onclick="askReset()">⚠️ 重置為初始清單（清空數量與紀錄）</button>`:""}`}
 o+=`<footer>內部備品管理，非正式 ERP・${window.WHC&&WHC.on?"資料雲端共用":"資料僅存在本機瀏覽器"}</footer>`;m.innerHTML=o;if(tab=="inv")list()}
-function list(){const k=q.trim().toLowerCase();const ors=cat=="rep"?openRsend():null;if(cat=="pend"){ls.innerHTML=S.items.filter(i=>(i.pend||0)>0&&(!k||[i.id,i.name,i.spec,i.location,i.note].join(" ").toLowerCase().includes(k))).map(pendRow).join("")||`<div class="lk">目前沒有待修品項</div>`;return}if(cat=="rep"){ls.innerHTML=(ors.length?ors.filter(e=>!k||[e.label,e.vendor,e.date,e.id].join(" ").toLowerCase().includes(k)).map(repRow).join(""):S.items.filter(i=>(i.rep||0)>0).map(row).join(""))||`<div class="lk">目前沒有送修中品項</div>`;return}ls.innerHTML=S.items.filter(i=>(cat=="all"||i.category==cat)&&(!k||[i.id,i.name,i.spec,i.location,i.note].join(" ").toLowerCase().includes(k))).map(row).join("")||`<div class="lk">找不到</div>`}
+function list(){const k=q.trim().toLowerCase();const ors=cat=="rep"?openRsend():null;if(cat=="pend"){ls.innerHTML=S.items.filter(i=>(i.pend||0)>0&&(!k||[i.id,i.name,i.spec,i.location,i.note].join(" ").toLowerCase().includes(k))).map(pendRow).join("")||`<div class="lk">目前沒有待修品項</div>`;return}if(cat=="rep"){ls.innerHTML=(ors.length?ors.filter(e=>!k||[e.label,e.vendor,e.date,e.id].join(" ").toLowerCase().includes(k)).map(repRow).join(""):S.items.filter(i=>(i.rep||0)>0).map(row).join(""))||`<div class="lk">目前沒有送修中品項</div>`;return}ls.innerHTML=(window.whOrdered?whOrdered():S.items).filter(i=>(cat=="all"||i.category==cat)&&(!k||[i.id,i.name,i.spec,i.location,i.note].join(" ").toLowerCase().includes(k))).map(row).join("")||`<div class="lk">找不到</div>`}
 const aliveLog=()=>(S.log||[]).filter(l=>!l.deleted);
 function openRsend(){const q=[];const by={};for(const l of aliveLog()){if(l.type=="rsend"){const e={lid:l.lid,id:l.id,label:l.label,n:l.n,left:l.n,date:l.date,vendor:l.vendor||"",machine:l.machine||"",from:l.from,t:l.t,who:l.who};q.push(e);(by[l.id]=by[l.id]||[]).push(e)}else if(l.type=="rback"||(l.type=="scrap"&&l.from=="rep")){let n=l.n;(by[l.id]||[]).forEach(e=>{if(n<=0)return;const take=Math.min(e.left,n);e.left-=take;n-=take})}else if(l.type=="unscrap"&&l.from=="rep"){let n=l.n;[...(by[l.id]||[])].reverse().forEach(e=>{if(n<=0)return;const add=Math.min(e.n-e.left,n);e.left+=add;n-=add})}}return q.filter(e=>e.left>0)}
 function pendRow(it){const u=it.unit||"個";return`<div class="row st-pend"><div class="t" onclick="detail('${it.id}')"><b>${esc(label(it))} ${badgePend()}</b><div class="s">有 ${it.pend} ${esc(u)}待修・${it.id}${it.location?"・📍"+esc(it.location):""}</div></div>${unlocked()?`<button type="button" class="btn sm" onclick="event.stopPropagation();need(()=>rep('${it.id}','rsend','','pend'))">登記送修</button>`:""}</div>`}
@@ -558,4 +565,66 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.
 </script><script src="v2.js?v=6"></script><script data-goatcounter="https://wujitycoon.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><script>
 function buyPop(){const low=S.items.filter(i=>TOT(i)<=i.safety);const d=document.createElement('div');d.id='buypop';d.className='buypop';d.onclick=e=>{if(e.target==d)d.remove()};
 d.innerHTML=`<div class="buypop-box"><div class="buypop-hd"><b>🛒 需要採購（${low.length} 項）</b><button type="button" class="buypop-x" onclick="this.closest('#buypop').remove()">✕</button></div>`+(low.map(i=>`<div class="buypop-item"><b>${esc(label(i))}</b><div class="s">${CATN[i.category]||''}・總庫存 ${TOT(i)}（倉 ${i.qty}・現場 ${i.floor||0}・安裝 ${instSum(i.id)}・待修 ${i.pend||0}・送修 ${i.rep||0}）・最低 ${i.safety}・建議補 ${Math.max(1,i.safety-TOT(i)+1)}</div></div>`).join('')||'<p>目前沒有需要採購的項目</p>')+`</div>`;document.body.appendChild(d)}
+</script><script>
+/* 庫存清單：自動筆劃排序（預設）＋長按拖曳自訂順序（管理員）；順序與模式存在 S.items 順序／sortOrder／itemSortMode，隨既有存檔／雲端同步 */
+(function(){
+const HOLD=430,MOVE=9;let P=null,suppress=0,raf=0,pendingRender=0;
+let COL=null;try{const c=new Intl.Collator("zh-Hant-u-co-stroke",{numeric:true});if(c.compare("天","按")<0&&c.compare("一","乙")<0)COL=c}catch(e){}
+if(!COL)COL=new Intl.Collator("zh-Hant",{numeric:true});
+const strokeCmp=(a,b)=>COL.compare(a.name||"",b.name||"")||COL.compare(a.spec||"",b.spec||"")||String(a.id).localeCompare(String(b.id),undefined,{numeric:true});
+const isCustom=()=>S.itemSortMode=="custom"||(S.itemSortMode==null&&(S.items||[]).some(i=>i.sortOrder!=null));
+window.whOrdered=()=>isCustom()?S.items.slice().sort((a,b)=>(a.sortOrder??1e9)-(b.sortOrder??1e9)):S.items.slice().sort(strokeCmp);
+const canReorder=()=>!!me()&&isAdmin()&&tab=="inv"&&cat!="pend"&&cat!="rep";
+const idOf=el=>{const m=/detail\('([^']+)'\)/.exec(el&&el.getAttribute("onclick")||"");return m?m[1]:null};
+const rowsOf=ls=>[...ls.children].filter(e=>e.classList.contains("row")&&idOf(e));
+function setCustom(arr){arr.forEach((it,n)=>it.sortOrder=n);S.itemSortMode="custom"}
+function audit1(a,it){try{window.V2&&V2.audit&&V2.audit(a,it?label(it)+"（"+it.id+"）":"全部品項",null,null,"")}catch(e){}}
+window.whStrokeReset=function(){if(!isAdmin())return toast("僅限管理員");S.items.forEach(it=>{delete it.sortOrder});S.itemSortMode="stroke";audit1("品項排序改回筆劃");save();render();toast("已改回筆劃排序")};
+function cleanup(){if(!P)return;clearTimeout(P.timer);if(raf){cancelAnimationFrame(raf);raf=0}if(P.active){P.el.removeAttribute("style");P.el.classList.remove("wh-dragging");P.ph&&P.ph.remove();document.body.classList.remove("wh-drag-on");try{getSelection().removeAllRanges()}catch(e){}}P=null;if(pendingRender){pendingRender=0;setTimeout(()=>{try{render()}catch(e){}},0)}}
+function activate(){if(!P)return;if(!P.el.isConnected){cleanup();return}const el=P.el,r=el.getBoundingClientRect();
+ const ph=document.createElement("div");ph.className="wh-ph";ph.style.height=r.height+"px";el.before(ph);
+ Object.assign(el.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",margin:"0",zIndex:"70",pointerEvents:"none"});
+ el.classList.add("wh-dragging");P.ph=ph;P.active=1;P.top=r.top;document.body.classList.add("wh-drag-on");
+ try{el.setPointerCapture(P.pid)}catch(e){}try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}try{getSelection().removeAllRanges()}catch(e){}
+ place();raf=requestAnimationFrame(tick)}
+function place(){if(!P||!P.active)return;const ls=P.el.parentNode;if(!ls)return;const ph=P.ph;let put=null;
+ for(const r of rowsOf(ls)){if(r===P.el)continue;const b=r.getBoundingClientRect();if(P.y<b.top+b.height/2){put=r;break}}
+ if(put){if(ph.nextSibling!==put)ls.insertBefore(ph,put)}else if(ls.lastChild!==ph)ls.appendChild(ph);
+ P.el.style.top=(P.top+(P.y-P.sy)+"px")}
+function tick(){if(!P||!P.active)return;const cb=document.getElementById("cloudBar"),hd=document.querySelector("header"),nv=document.querySelector("nav");
+ const top=Math.max(cb?cb.getBoundingClientRect().bottom:0,hd&&hd.offsetParent?hd.getBoundingClientRect().bottom:0),bot=nv?nv.getBoundingClientRect().top:innerHeight,E=70,y=P.y;let dy=0;
+ if(y<top+E)dy=-Math.ceil(Math.min(18,(top+E-y)/4));else if(y>bot-E)dy=Math.ceil(Math.min(18,(y-(bot-E))/4));
+ if(dy){const b=scrollY;scrollBy(0,dy);if(scrollY!==b)place()}
+ raf=requestAnimationFrame(tick)}
+function drop(){const ph=P.ph,id=P.id;let nx=ph.nextElementSibling;while(nx&&(nx===P.el||!idOf(nx)))nx=nx.nextElementSibling;
+ let pv=ph.previousElementSibling;while(pv&&(pv===P.el||!idOf(pv)))pv=pv.previousElementSibling;
+ const before=nx?idOf(nx):null,after=pv?idOf(pv):null;cleanup();
+ const arr=whOrdered(),from=arr.findIndex(i=>i.id===id);if(from<0)return render();
+ const moved=arr[from];arr.splice(from,1);let to=arr.length;
+ if(before){const j=arr.findIndex(i=>i.id===before);if(j>=0)to=j}else if(after){const j=arr.findIndex(i=>i.id===after);if(j>=0)to=j+1}
+ arr.splice(to,0,moved);
+ if(to!==from){S.items=arr;setCustom(arr);audit1("調整品項順序",moved);save();toast("已調整順序（自訂排序）")}
+ render()}
+document.addEventListener("pointerdown",e=>{if(P)return;if(e.pointerType=="mouse"&&e.button!==0)return;if(!canReorder())return;
+ const el=e.target.closest&&e.target.closest("#ls .row");const id=idOf(el);if(!id)return;
+ P={el,id,pid:e.pointerId,sx:e.clientX,sy:e.clientY,y:e.clientY,active:0,timer:setTimeout(activate,HOLD)}},true);
+document.addEventListener("pointermove",e=>{if(!P||e.pointerId!==P.pid)return;
+ if(!P.active){if(Math.hypot(e.clientX-P.sx,e.clientY-P.sy)>MOVE)cleanup();return}
+ P.y=e.clientY;place()},true);
+document.addEventListener("pointerup",e=>{if(!P||e.pointerId!==P.pid)return;if(!P.active){cleanup();return}suppress=Date.now();drop()},true);
+document.addEventListener("pointercancel",e=>{if(!P||e.pointerId!==P.pid)return;const was=P.active;cleanup();if(was){suppress=Date.now();render()}},true);
+document.addEventListener("touchmove",e=>{if(P&&P.active&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener("contextmenu",e=>{if(P&&P.active){e.preventDefault();return}if(canReorder()&&e.target.closest&&e.target.closest("#ls .row"))e.preventDefault()});
+document.addEventListener("click",e=>{if(suppress&&Date.now()-suppress<700){suppress=0;e.preventDefault();e.stopPropagation()}},true);
+// 拖曳中雲端同步觸發的重畫會拆掉拖曳中的卡片：延後到放開再畫
+{const o=window.render;window.render=function(){if(P&&P.active){pendingRender=1;return}return o.apply(this,arguments)}}
+function deco(){const bar=document.getElementById("whSortBar");
+ if(bar&&tab=="inv"&&cat!="pend"&&cat!="rep"){const c=isCustom();bar.innerHTML=`<span class="wh-mode">排序：${c?"自訂":"筆劃"}</span>`+(c&&isAdmin()?`<button type="button" class="pill wh-reset" onclick="whStrokeReset()">依筆劃排序</button>`:"")}
+ else if(bar)bar.innerHTML="";
+ const ls=document.getElementById("ls");if(ls&&canReorder()&&!ls.querySelector(".wh-hint")&&rowsOf(ls).length){const d=document.createElement("div");d.className="wh-hint";d.textContent="長按品項可拖曳調整順序";ls.prepend(d)}}
+{const o=window.list;window.list=function(){const r=o.apply(this,arguments);try{deco()}catch(e){}return r}}
+{const o=window.render;window.render=function(){const r=o.apply(this,arguments);try{deco()}catch(e){}return r}}
+try{if(me()&&tab=="inv"){render()}}catch(e){}
+})();
+
 </script></body></html>
