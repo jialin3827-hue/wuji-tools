@@ -6,6 +6,7 @@ US: Yahoo Finance public chart endpoint (no key); fallback api.nasdaq.com histor
     (Stooq CSV now returns a JS bot-check page, so it is not used.)
 Usage: fetch_market.py [tw|us|all]. On failure for a ticker the previous file is kept."""
 import json, os, re, sys, time, urllib.request, datetime as dt
+from zoneinfo import ZoneInfo
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'market', 'data')
 UA = {'User-Agent': 'Mozilla/5.0 (wuji-tools static site; daily)', 'Accept': 'application/json'}
 KEEP = 260                     # bars kept per ticker (~1 year)
@@ -190,8 +191,85 @@ def run_tw():
     print('tw history requests left', budget)
     snapshot('tw', TW, 'TWSE/TPEx 開放資料（盤後）')
 
+NY = ZoneInfo('America/New_York')
+YAHOO_HOSTS = ('query1.finance.yahoo.com', 'query2.finance.yahoo.com')   # US hosts; query2 = backup when query1 fails/429
+
+def yahoo_get(path_qs, tries_per_host=2, timeout=25):
+    """Yahoo chart GET: query1 first, then query2 on failure (HTTP 429, timeout, connection error, bad JSON)."""
+    for host in YAHOO_HOSTS:
+        url = f'https://{host}{path_qs}'
+        for i in range(tries_per_host):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+                    return json.loads(r.read().decode('utf-8'))
+            except Exception as e:
+                print('WARN yahoo', host, path_qs.split('?')[0], type(e).__name__, getattr(e, 'code', ''), file=sys.stderr)
+                if getattr(e, 'code', None) == 429: break          # rate limited: switch host right away
+                if i + 1 < tries_per_host: time.sleep(2 + 3 * i)
+    return None
+
+def _pos(x):
+    try:
+        v = float(x); return v if v == v and v > 0 else None
+    except Exception: return None
+
+def _ny(ts): return dt.datetime.fromtimestamp(int(ts), NY)
+
+def close_from_5m(s, bar_date):
+    """Last non-empty regular-session (09:30 <= start < 16:00 ET) 5m close on bar_date.
+    Returns (close, start_HHMM) or (None, reason). Only a bar starting >= 15:50 ET counts as a near-close price."""
+    j = yahoo_get(f'/v8/finance/chart/{s}?range=5d&interval=5m')
+    r = ((j or {}).get('chart') or {}).get('result')
+    if not r: return None, '5m fetch failed'
+    r = r[0]; q = ((r.get('indicators') or {}).get('quote') or [{}])[0]
+    best = None
+    for i, t in enumerate(r.get('timestamp') or []):
+        d = _ny(t)
+        if d.strftime('%Y-%m-%d') != bar_date: continue
+        hm = d.hour * 60 + d.minute
+        if not (570 <= hm < 960): continue                 # regular session only; excludes 16:00 bar and pre/post
+        c = _pos((q.get('close') or [None] * (i + 1))[i])
+        if c is None: continue
+        if best is None or t > best[0]: best = (t, c, hm)
+    if not best: return None, f'no regular-session 5m bar on {bar_date}'
+    if best[2] < 950: return None, f'last 5m bar {best[2]//60:02d}:{best[2]%60:02d} ET is before 15:50'
+    return best[1], f'{best[2]//60:02d}:{best[2]%60:02d}'
+
+def fill_null_close(s, bar_date, meta, now=None):
+    """Recover a missing daily close for bar_date, only from date-verified regular-session closes.
+    1) meta.regularMarketPrice only if regularMarketTime falls on bar_date (ET) at/after 16:00 ET.
+    2) last regular-session 5m close on bar_date starting >= 15:50 ET.
+    Both -> must agree within 1%, use regularMarketPrice. One -> use it. Otherwise None (bar stays skipped)."""
+    now = now or dt.datetime.now(NY)
+    if bar_date > now.strftime('%Y-%m-%d'): return None
+    if bar_date == now.strftime('%Y-%m-%d') and (now.hour * 60 + now.minute) < 16 * 60 + 15:
+        print(f'NULLCLOSE {s} {bar_date}: session not finished yet, skip', file=sys.stderr); return None
+    rp = _pos(meta.get('regularMarketPrice')); rt = meta.get('regularMarketTime'); meta_note = 'meta missing'
+    meta_ok = None
+    if rp and rt:
+        rtd = _ny(rt)
+        if rtd.strftime('%Y-%m-%d') != bar_date: meta_note = f'regularMarketTime is {rtd:%Y-%m-%d %H:%M} ET, not {bar_date}'
+        elif rtd.hour * 60 + rtd.minute < 16 * 60: meta_note = f'regularMarketTime {rtd:%H:%M} ET before 16:00'
+        else: meta_ok = rp; meta_note = f'regularMarketPrice {rp} @ {rtd:%Y-%m-%d %H:%M} ET'
+    c5, n5 = close_from_5m(s, bar_date)
+    if meta_ok and c5:
+        diff = abs(meta_ok - c5) / c5
+        if diff <= 0.01:
+            print(f'NULLCLOSE {s} {bar_date}: filled {round(meta_ok, 4)} from {meta_note}; 5m {n5} close {c5} agrees ({diff*100:.3f}%)', file=sys.stderr)
+            return round(meta_ok, 4)
+        print(f'NULLCLOSE {s} {bar_date}: SKIP, {meta_note} vs 5m {n5} close {c5} differ {diff*100:.2f}% > 1%', file=sys.stderr)
+        return None
+    if meta_ok:
+        print(f'NULLCLOSE {s} {bar_date}: filled {round(meta_ok, 4)} from {meta_note}; 5m unavailable ({n5})', file=sys.stderr)
+        return round(meta_ok, 4)
+    if c5:
+        print(f'NULLCLOSE {s} {bar_date}: filled {round(c5, 4)} from 5m {n5} ET close; meta rejected ({meta_note})', file=sys.stderr)
+        return round(c5, 4)
+    print(f'NULLCLOSE {s} {bar_date}: SKIP, meta rejected ({meta_note}), 5m unavailable ({n5})', file=sys.stderr)
+    return None
+
 def us_yahoo(s):
-    j = get(f'https://query1.finance.yahoo.com/v8/finance/chart/{s}?range=1y&interval=1d&events=div')
+    j = yahoo_get(f'/v8/finance/chart/{s}?range=1y&interval=1d&events=div')
     r = ((j or {}).get('chart') or {}).get('result')
     if not r: return None, None
     r = r[0]; dv = (r.get('events') or {}).get('dividends') or {}
@@ -201,6 +279,8 @@ def us_yahoo(s):
     for i, t in enumerate(r.get('timestamp') or []):
         d = dt.datetime.fromtimestamp(t + off, dt.timezone.utc).strftime('%Y-%m-%d')
         o, h, l, c, v = (q[k][i] for k in ('open', 'high', 'low', 'close', 'volume'))
+        if c is None and None not in (o, h, l) and t is not None:   # Yahoo sometimes leaves close null; recover only if date-verified
+            c = fill_null_close(s, d, meta)
         if None in (o, h, l, c): continue
         bars.append([d, round(o, 4), round(h, 4), round(l, 4), round(c, 4), int(v or 0)])
     return bars, meta.get('longName') or meta.get('shortName')
