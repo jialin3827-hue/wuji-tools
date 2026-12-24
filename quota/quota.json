@@ -1,8 +1,8 @@
 {
-  "percent": 63.5,
+  "percent": 80.1,
   "level": "yellow",
   "levelLabel": "黃燈",
-  "updated": "2026-12-23 晚上",
+  "updated": "2026-12-24 早上",
   "resetAt": "2026-12-24T09:10:00+08:00",
   "note": "只做賺錢線與重大消息；暫停一般研究與探索",
   "history": [
@@ -513,6 +513,12 @@
     {
       "updated": "2026-12-23 晚上",
       "percent": 63.5,
+      "level": "yellow",
+      "levelLabel": "黃燈"
+    },
+    {
+      "updated": "2026-12-24 早上",
+      "percent": 80.1,
       "level": "yellow",
       "levelLabel": "黃燈"
     }
