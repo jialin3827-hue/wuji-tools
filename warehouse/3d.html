@@ -65,11 +65,11 @@ window.WH3D=(function(){
  const LS_KEY="wuji-wh-v1";
  async function loadData(){
   const C=window.WH_CLOUD||{},c=JSON.parse(sessionStorage.getItem("whC")||"null");
-  if(C.url&&C.anon&&c&&c.p_u){
+  if(C.url&&C.anon&&c&&c.tok){
    try{
-    const r=await fetch(C.url+"/rest/v1/rpc/wh_get",{method:"POST",headers:{apikey:C.anon,Authorization:"Bearer "+C.anon,"Content-Type":"application/json"},body:JSON.stringify({u:c.p_u,ph:c.ph})});
+    const r=await fetch(C.url+"/rest/v1/rpc/wh_get",{method:"POST",headers:{apikey:C.anon,Authorization:"Bearer "+C.anon,"Content-Type":"application/json"},body:JSON.stringify({p_token:c.tok})});
     const j=await r.json().catch(()=>null);
-    if(!r.ok){if(j&&j.message=="auth"){location.replace("index.html#map");return null}throw new Error((j&&j.message)||r.status)}
+    if(!r.ok||!j?.ok){if(j&&j.error=="auth"){location.replace("index.html#map");return null}throw new Error((j&&j.message)||r.status)}
     if(j&&!j.empty&&j.data)return{data:j.data,src:"雲端資料（唯讀）"};
    }catch(e){const l=JSON.parse(localStorage.getItem(LS_KEY)||"null");return l?{data:l,src:"本機快取（雲端讀取失敗："+e.message+"）"}:null}
   }
