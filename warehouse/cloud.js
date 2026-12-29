@@ -1,4 +1,9 @@
-(()=>{const C=window.WH_CLOUD||{};const on=!!(C.url&&C.anon);const LK="wuji-wh-v1",RK="wuji-wh-rev",DK="wuji-wh-dirty",DEV="wuji-wh-device";
+(()=>{const C=window.WH_CLOUD||{};const on=!!(C.url&&C.anon);
+/* 登出後不再把倉儲資料寫回本機：沒有雲端登入 token 時，略過資料快取的寫入（裝置登記 token 不受影響） */
+const isCacheKey=k=>k=="wuji-wh-v1"||k=="wuji-wh-rev"||k=="wuji-wh-dirty"||String(k).startsWith("wuji-wh-conflict-");
+const hasTok=()=>{try{const c=JSON.parse(sessionStorage.getItem("whC")||"null");return !!(c&&c.tok)}catch(e){return false}};
+if(on){try{const P=Object.getPrototypeOf(localStorage),orig=P.setItem;P.setItem=function(k,v){if(this===localStorage&&isCacheKey(k)&&!hasTok())return;return orig.call(this,k,v)}}catch(e){}}
+const clearCache=()=>{try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(k=>{if(isCacheKey(k))localStorage.removeItem(k)})}catch(e){}};const LK="wuji-wh-v1",RK="wuji-wh-rev",DK="wuji-wh-dirty",DEV="wuji-wh-device";
 const CONF="資料已經有人改過，請先重新載入再登記";
 let rev=+(localStorage.getItem(RK)??-1),busy=0,t=null,dirty=+(localStorage.getItem(DK)||0),conflict=0,ready=0;const tst=m=>{try{toast(m)}catch(e){}};
 const setRev=r=>{rev=+r;localStorage.setItem(RK,String(rev))},setDirty=d=>{dirty=d?1:0;localStorage.setItem(DK,String(dirty))};
@@ -9,7 +14,7 @@ function banner(txt,c,reload){let b=document.getElementById("cloudBar");if(!b){b
 function keepCopy(){try{const{users,...d}=S;localStorage.setItem("wuji-wh-conflict-"+Date.now(),JSON.stringify(d))}catch(e){}}
 function showConflict(){conflict=1;keepCopy();banner("⚠️ "+CONF,"#b45309",1);tst(CONF)}
 function adopt(g){S=g.data;S.users={[g.user]:{role:g.role}};setRev(g.rev);ready=1;localStorage.setItem(LK,JSON.stringify(S))}
-function kicked(){sessionStorage.removeItem("whC");sessionStorage.removeItem("whS");try{gate()}catch(e){}banner("⚠️ "+MSG.auth,"#c62828")}
+function kicked(){const pending=!!(dirty||conflict);sessionStorage.removeItem("whC");sessionStorage.removeItem("whS");if(!pending)clearCache();try{gate()}catch(e){}banner(pending?"⚠️ "+MSG.auth+"（有尚未同步的登記保留在本機，重新登入後會處理）":"⚠️ "+MSG.auth,"#c62828")}
 async function pull(force){const c=cred();if(!on||!c||busy||t)return;if(dirty){if(conflict)return;return push()}
  try{const r=await rpc("wh_rev",{p_token:c.tok});if(!r.ok)return kicked();if(!force&&r.rev==rev){ready=1;return}
  const g=await rpc("wh_get",{p_token:c.tok});if(dirty)return;if(!g.ok)return kicked();adopt(g);banner("☁️ 已同步","#2e7d32");try{render()}catch(e){}}
@@ -29,10 +34,20 @@ window.WHC={on,async login(u,pw){const r=await rpc("wh_login",{p_u:u,p_pw:pw,p_d
   if(dirty){keepCopy();setDirty(0);tst("雲端已被別人改過，本機未同步的登記已另存，先載入最新資料")}adopt(g);banner("☁️ 雲端同步中","#2e7d32");return g},
  async enroll(code){const r=await rpc("wh_enroll",{p_code:code});if(r.ok)localStorage.setItem(DEV,r.device);return r.ok},
  async verify(pw){const c=cred();return !!c&&(await rpc("wh_verify",{p_token:c.tok,p_pw:pw})).ok},
- logout(){const c=cred();if(c)rpc("wh_logout",{p_token:c.tok}).catch(()=>{})},msg:e=>MSG[e]||"雲端連線失敗",
+ async logout(){const c=cred();
+  if(c&&(dirty||t)){clearTimeout(t);t=null;if(conflict)return{ok:false,msg:"有尚未處理的同步衝突，請先按「重新載入」處理後再登出"};
+   if(navigator.onLine===false)return{ok:false,msg:"目前離線，還有尚未同步的登記。請連上網路、等畫面顯示「已同步」後再登出"};
+   for(let i=0;i<50&&busy;i++)await new Promise(r=>setTimeout(r,100));
+   try{await push()}catch(e){}
+   if(dirty||conflict)return{ok:false,msg:conflict?"有尚未處理的同步衝突，請先按「重新載入」處理後再登出":"尚未同步的登記還沒送到雲端，請稍後再登出（資料仍保留在本機）"}}
+  if(c)rpc("wh_logout",{p_token:c.tok}).catch(()=>{});
+  sessionStorage.removeItem("whC");sessionStorage.removeItem("whS");clearCache();return{ok:true}},
+ clearCache,msg:e=>MSG[e]||"雲端連線失敗",
  save(){try{window.v2OnSave&&v2OnSave()}catch(e){console.warn(e)}if(!on)return;if(!ready&&!dirty)return;setDirty(1);clearTimeout(t);t=setTimeout(push,200)},
  async reload(){conflict=0;setDirty(0);clearTimeout(t);t=null;await pull(true);try{closeM()}catch(e){}},
  pull,push,get dirty(){return dirty},get conflict(){return conflict},get rev(){return rev}};
 addEventListener("online",()=>{if(on)push()});
+const hasCopy=()=>{try{for(let i=0;i<localStorage.length;i++)if(String(localStorage.key(i)).startsWith("wuji-wh-conflict-"))return true}catch(e){}return false};
+if(on&&!hasTok()&&!dirty&&!hasCopy())clearCache();
 addEventListener("load",()=>{if(!on)banner("尚未接雲端（資料只存在本機）","#757575");else{pull(true);setInterval(pull,4000)}});
 })();

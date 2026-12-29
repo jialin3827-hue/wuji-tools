@@ -1,14 +1,14 @@
-<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<!doctype html><html lang="zh-Hant-TW"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-l2qCLsKVfd4PKVY42pYsbyP+fgeAA0waYAj0EKrIsnw=' 'sha256-CmdlgsRAk9ZIeXy65Hqw0vq1o7eJWZnbPTvyjBgsPRo=' 'sha256-9xYS66eukJeSK4nVOG2Mu9JI2p39FOxD+pIhMKWA2lM=' 'sha256-XftyoTNkg83ziS95JMekTv44/G8P7H7nX7FLNznrEG8=' https://gc.zgo.at; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wujitycoon.goatcounter.com; font-src 'self' data:; connect-src 'self' https://vuzfdndkushfoiljlxpv.supabase.co https://wujitycoon.goatcounter.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>花壇倉儲 3D 檢視（試做）</title>
 <link rel="icon" href="data:,">
 <script>
 /* 沒登入（或登入逾時）就照平面圖的做法回到 index.html 登入 */
-(function(){try{var x=JSON.parse(sessionStorage.getItem("whS")||"null");if(!x||!(x.exp>Date.now()))location.replace("index.html#map")}catch(e){location.replace("index.html#map")}})();
+(function(){try{var x=JSON.parse(sessionStorage.getItem("whS")||"null"),c=JSON.parse(sessionStorage.getItem("whC")||"null");if(!x||!(x.exp>Date.now())||!c||!c.tok)location.replace("index.html#map")}catch(e){location.replace("index.html#map")}})();
 </script>
 <script src="config.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<link rel="modulepreload" href="vendor/three/build/three.module.min.js">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#E9EEF5;font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1E293B;-webkit-tap-highlight-color:transparent}
@@ -65,15 +65,16 @@ window.WH3D=(function(){
  const LS_KEY="wuji-wh-v1";
  async function loadData(){
   const C=window.WH_CLOUD||{},c=JSON.parse(sessionStorage.getItem("whC")||"null");
-  if(C.url&&C.anon&&c&&c.tok){
-   try{
-    const r=await fetch(C.url+"/rest/v1/rpc/wh_get",{method:"POST",headers:{apikey:C.anon,Authorization:"Bearer "+C.anon,"Content-Type":"application/json"},body:JSON.stringify({p_token:c.tok})});
-    const j=await r.json().catch(()=>null);
-    if(!r.ok||!j?.ok){if(j&&j.error=="auth"){location.replace("index.html#map");return null}throw new Error((j&&j.message)||r.status)}
-    if(j&&!j.empty&&j.data)return{data:j.data,src:"雲端資料（唯讀）"};
-   }catch(e){const l=JSON.parse(localStorage.getItem(LS_KEY)||"null");return l?{data:l,src:"本機快取（雲端讀取失敗："+e.message+"）"}:null}
-  }
-  const l=JSON.parse(localStorage.getItem(LS_KEY)||"null");return l?{data:l,src:C.url?"本機快取（這個分頁沒有雲端登入資訊）":"本機資料"}:null;
+  /* 只接受雲端驗證過的登入 token；沒有 token 或驗證失敗一律回登入頁，不退回讀本機快取 */
+  if(!(C.url&&C.anon&&c&&c.tok)){location.replace("index.html#map");return null}
+  let r,j;
+  try{
+   r=await fetch(C.url+"/rest/v1/rpc/wh_get",{method:"POST",headers:{apikey:C.anon,Authorization:"Bearer "+C.anon,"Content-Type":"application/json"},body:JSON.stringify({p_token:c.tok})});
+   j=await r.json().catch(()=>null);
+  }catch(e){return null}
+  if(!r.ok||!j?.ok){location.replace("index.html#map");return null}
+  if(j&&!j.empty&&j.data)return{data:j.data,src:"雲端資料（唯讀）"};
+  return null;
  }
  /* 直接沿用 index.html 的同一份程式（同一套機台、關聯、狀態規則）。
     放在隔離的範圍裡執行：儲存動作只寫進假的 localStorage、不載入 cloud.js，所以不會寫入任何資料；
