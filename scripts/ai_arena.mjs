@@ -13,6 +13,7 @@
 // 用法：node scripts/ai_arena.mjs        （ARENA_FILE 可指定別的狀態檔做離線測試）
 import fs from 'node:fs';import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);const V=require('../market/v2sim.js');
+import {decideAY,execAY,newAY,marketOn,AY_ID} from './ayi_trader.mjs'; // 🎨 阿藝帳戶（2026-12-30 新增）
 const FILE=process.env.ARENA_FILE||'market/data/ai_arena.json',START=process.env.ARENA_START||'2026-11-16',INIT=100000,PACK=process.env.ARENA_PACK||'market/data/tw50_prices.json'; // ARENA_START／ARENA_PACK 只給離線測試用
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),ymd=t=>new Date(t).toISOString().slice(0,10);
 const fee=s=>[.001425,.001425+(/^00/.test(s)?.001:.003)];
@@ -70,13 +71,14 @@ export function step(S,D,i,ev={}){const d=D.dates[i],codes=membersAt(D.K,d);
     ...V.TR.map(([n,k,a],ti)=>newAcc('T'+ti,n,{brk:'突破',mom:'動能',ma:'均線',rsi:'RSI'}[k]+' '+a.join('/')))]}
   if(!S.accs.find(a=>a.id==='A2')){const a2=newAcc('A2','動能 Top20（每日檢查）','選股同 A；大盤濾網每天檢查，跌破轉現金、站回立即重選');a2.lastDate=S.lastDate;S.accs.splice(1,0,a2)}// 舊狀態補開 A2（從下一個處理日起）
   for(const acc of S.accs){const last=acc.lastDate||'';if(last>=d)continue;credit(acc,ev,last,d);
-    if(acc.pend){if(acc.pend.t)execTarget(acc,D,i,acc.pend.t);else execOrders(acc,D,i,acc.pend);acc.pend=null}
+    if(acc.pend){if(acc.pend.t)execTarget(acc,D,i,acc.pend.t);else if(acc.id===AY_ID)execAY(acc,D,i,acc.pend,{pxO:s=>pxO(D,s,i,acc),open:s=>{const o=D.O[s]&&D.O[s][i];return o===o&&o>0?o:0},eqO:()=>eqAt(acc,D,i,pxO),sell:(s,px,why)=>sell(acc,s,acc.pos[s].sh,px,d,why),buy:(s,amt,px,why)=>buy(acc,s,amt,px,d,why)});else execOrders(acc,D,i,acc.pend);acc.pend=null}
     acc.last=acc.last||{};for(const s in acc.pos){const c=D.C[s]&&D.C[s][i];if(c===c)acc.last[s]=c}
     const E=eqAt(acc,D,i,pxC);acc.equity.push([d,+E.toFixed(2)]);
     if(acc.id==='A'){if(acc.n%21===0){const r=targetA(D,i,codes);acc.pend={t:r.t};acc.filter={on:r.F.on,px:+r.F.px.toFixed(2),ma:+r.F.ma.toFixed(2),date:d}}}
     else if(acc.id==='A2'){const F=filterAt(D.idx,i),flip=acc.filter&&acc.filter.on!==F.on;
       if(acc.k==null||acc.k>=21||flip){const r=targetA(D,i,codes);acc.pend={t:r.t};acc.k=0}acc.k++;acc.filter={on:F.on,px:+F.px.toFixed(2),ma:+F.ma.toFixed(2),date:d}}
     else if(acc.id==='BH'){if(acc.n===0)acc.pend={t:{'0050':1}}}
+    else if(acc.id===AY_ID){const o=decideAY(acc,D,i,codes.filter(s=>s!=='0050'),marketOn(D.idx,i));if(o)acc.pend=o}
     else{const o=decideTrader(acc,D,i,+acc.id.slice(1),codes);if(o)acc.pend=o}
     acc.n++;acc.lastDate=d}
   S.lastDate=d;return S}
@@ -103,6 +105,8 @@ async function main(){const t0=Date.now();
   for(const x of sp){const f=+x.after_price/+x.before_price;if(f>0&&isFinite(f))(ev[x.stock_id]=ev[x.stock_id]||[]).push([x.date,f,'split'])}
   const dates=b0.map(x=>x.d).filter(d=>d>=from);
   const D=assemble(PK,K,{dates,raw,idx:idxN,ev});
+  // 🎨 阿藝：第一次執行新程式時加入帳戶，資金全現金、記在上次處理日，從下一個交易日收盤開始決策（不回補歷史）
+  if(S.accs&&!S.accs.some(a=>a.id===AY_ID))S.accs.push(newAY('tw',S.lastDate));
   // 從上次處理日的下一天逐日補到今天（通常只有 1 天）
   for(let i=0;i<D.dates.length;i++){const d=D.dates[i];if(d<START||(S.lastDate&&d<=S.lastDate))continue;step(S,D,i,ev)}
   S.updated=new Date().toISOString();S.rule={fee:'買 0.1425%、賣 0.1425%＋證交稅（個股 0.3%、ETF 0.1%）',fill:'收盤決策、隔日開盤成交'};
