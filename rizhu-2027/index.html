@@ -78,6 +78,13 @@ select:focus{outline:none;border-color:var(--orange)}
 .follow+.foot{margin-top:8px}
 #result:not(.hidden)~.foot{margin-top:28px}
 #result:not(.hidden)~.follow{display:none}
+#result .shop{display:none}
+.result-product{color:var(--white);text-align:left;margin-top:24px;overflow-wrap:anywhere}
+.result-product[hidden]{display:none}
+.result-product h2{font-size:24px;font-weight:900;line-height:1.35;color:var(--white);margin-bottom:10px}
+.result-product-copy{font-size:16px;color:var(--white)}
+#resultProductCta{background:#FF5A1F;color:#000}
+#resultProductCta:focus-visible{outline:2px solid var(--white);outline-offset:3px}
 @media(max-width:420px){.btns{grid-template-columns:1fr}}
 </style>
 </head>
@@ -123,10 +130,20 @@ select:focus{outline:none;border-color:var(--orange)}
       <a class="btn" id="cta" href="https://portaly.cc/tanwuji/product/NbBBmlzXMX5G9bFMXVBt?utm_source=wuji-tools&amp;utm_medium=rizhu2027&amp;utm_campaign=tiangan2027" target="_blank" rel="noopener" data-goatcounter-click="event/cta-portaly-rizhu2027" data-goatcounter-title="日主結果NT$99行動卡CTA">看 2027 逐月行動卡｜NT$99</a>
       <p class="hint">2027 十天干行動卡＋節氣月行事曆（NT$99）</p>
     </div>
+  </section>
+
+  <section class="shop result-product" id="resultProductCard" aria-labelledby="resultProductTitle" hidden>
+    <h2 id="resultProductTitle">你查到的日主，只是起點</h2>
+    <p class="result-product-copy"><span id="resultProductDm"></span>的 2027 每個月先做哪件事，我們整理成一張行動卡，照月份看就好；另附節氣月行事曆，可以匯入手機提醒。</p>
+    <a class="btn" id="resultProductCta" href="https://portaly.cc/tanwuji/product/NbBBmlzXMX5G9bFMXVBt?utm_source=wuji-tools&amp;utm_medium=free-tool&amp;utm_campaign=tiangan2027&amp;utm_content=result-card" target="_blank" rel="noopener">看我的 2027 行動卡</a>
+    <p class="hint">本卡屬文化與心靈參考，非投資或醫療建議。</p>
+  </section>
+
+  <div id="resultActions" class="hidden">
     <p class="follow"><a id="follow-result" href="https://www.threads.com/@wuji_fbi?utm_source=wuji-tools&amp;utm_medium=rizhu2027&amp;utm_campaign=follow" target="_blank" rel="noopener" data-goatcounter-click="event/follow-threads-rizhu2027" data-goatcounter-title="日主頁追蹤Threads">每天 1 分鐘白話流年圖卡｜<span>追蹤 Threads @wuji_fbi</span></a></p>
     <p class="again"><button id="again" type="button">重新查詢</button></p>
     <p class="more"><a class="t" href="https://portaly.cc/tanwuji?utm_source=wuji-tools&amp;utm_medium=rizhu2027&amp;utm_campaign=solstice2027" target="_blank" rel="noopener" data-goatcounter-click="event/portaly-cta-click-rizhu2027-shop" data-goatcounter-title="日主商店全系列CTA">看 Portaly 店舖全系列</a><span class="dot">·</span><a class="t" href="../taisui2027/quiz/">2027 開局測驗</a></p>
-  </section>
+  </div>
 
   <p class="follow"><a id="follow-footer" href="https://www.threads.com/@wuji_fbi?utm_source=wuji-tools&amp;utm_medium=rizhu2027&amp;utm_campaign=follow" target="_blank" rel="noopener" data-goatcounter-click="event/follow-threads-rizhu2027" data-goatcounter-title="日主頁追蹤Threads">每天 1 分鐘白話流年圖卡｜<span>追蹤 Threads @wuji_fbi</span></a></p>
   <p class="foot">本卡屬文化與心靈參考，非投資或醫療建議。</p>
@@ -201,6 +218,9 @@ function show(i, meta, push){
   $("rKw").textContent = t.kw; $("rDesc").textContent = t.desc;
   $("rQuote").textContent = t.quote; $("rAct").textContent = t.act;
   $("msg").textContent = "";
+  $("resultProductDm").textContent = g + WX[i];
+  $("resultProductCard").hidden = false;
+  $("resultActions").classList.remove("hidden");
   $("form").classList.add("hidden"); $("result").classList.remove("hidden");
   document.title = g + WX[i] + "日主｜2027 你是哪一日主？";
   if (push) setUrl("dm=" + encodeURIComponent(g));
@@ -221,6 +241,8 @@ $("go").addEventListener("click", () => {
 });
 $("again").addEventListener("click", () => {
   $("result").classList.add("hidden"); $("form").classList.remove("hidden");
+  $("resultProductCard").hidden = true;
+  $("resultActions").classList.add("hidden");
   document.title = "2027 你是哪一日主？十天干免費查詢"; setUrl(""); window.scrollTo(0, 0);
 });
 
@@ -288,6 +310,31 @@ $("dl").addEventListener("click", async () => {
     $("msg").textContent = "結果卡已下載（1080×1350）。若沒有自動下載，請長按圖片儲存。";
   }, "image/png");
 });
+// 在 wuji-util.js 的自動商品連結追蹤之前處理，確保每次點擊只送出指定事件。
+window.addEventListener("click", (event) => {
+  const target = event.target instanceof Element ? event.target : (event.target && event.target.parentElement);
+  if (!target || !target.closest || !target.closest("#resultProductCta")) return;
+  event.stopImmediatePropagation();
+  try {
+    const name = "portaly_result_card_click";
+    const title = "看我的 2027 行動卡";
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      window.goatcounter.count({ path: name, event: true, title: title });
+      return;
+    }
+    const tag = document.querySelector("script[data-goatcounter]");
+    if (!tag) return;
+    try { if (localStorage.getItem("skipgc") === "t") return; } catch (e) {}
+    if (!tag.hasAttribute("data-goatcounter-allow-local") &&
+        (location.protocol === "file:" || /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname))) return;
+    const endpoint = new URL(tag.getAttribute("data-goatcounter"), location.href).toString().replace(/\/+$/, "");
+    const url = endpoint + "?p=" + encodeURIComponent(name) + "&e=1&t=" + encodeURIComponent(title);
+    if (!navigator.sendBeacon || !navigator.sendBeacon(url, "")) {
+      fetch(url, { keepalive: true, mode: "no-cors" }).catch(() => {});
+    }
+  } catch (e) {}
+}, true);
+
 window.RZ = { jdn, pillar, isValidDate, DATA, drawCard };
 fromQuery();
 </script>
